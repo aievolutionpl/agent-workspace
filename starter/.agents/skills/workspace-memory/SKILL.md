@@ -16,7 +16,7 @@ Every piece of information has exactly one home. Writing nothing is a valid resu
 | The item is... | Home |
 | --- | --- |
 | Work in progress, a blocker, a next step | `TASKS.md` (and `ACTIVE_CONTEXT.md` if it is the focus) |
-| A stable, verified statement about the project | `memory/FACTS.md` with source, date and scope |
+| A stable, verified statement about the project | one file in `memory/facts/` via `tools/fact.py add`, indexed in `memory/FACTS.md` |
 | A choice someone with authority made | `memory/DECISIONS.md` with who, why and when to revisit |
 | Verified facts about a client business | its company brain (`workspace-company-brain`); `FACTS.md` only links to it |
 | A procedure that repeated in two or more tasks | a proposal in `learning/` for a skill change, reviewed by a human |
@@ -25,14 +25,15 @@ Every piece of information has exactly one home. Writing nothing is a valid resu
 ## Steps
 
 1. Classify the item with the table. When two homes seem right, pick the narrower one.
-2. Before adding a fact, search the file. If it supersedes an entry, replace that entry and note the previous value in the decision log if it mattered.
-3. Write one line per fact: `- <statement> (source: <link or file>, <YYYY-MM-DD>, scope: <area>)`.
+2. Before adding a fact, read the one-line index in `memory/FACTS.md`. If the new fact supersedes one, replace it: `python3 tools/fact.py add "<statement>" --source <link or file> --scope <area> --replace <old-slug>`. Note the previous value in the decision log if it mattered.
+3. One short fact per file (at most 200 characters): `python3 tools/fact.py add "<statement>" --source <link or file> --scope <area>`. Without a shell, write `memory/facts/<slug>.md` with `source`, `date` and `scope` frontmatter and the statement as its heading, then add one index line. Small files rot slower than one long notes doc: each can be replaced, dated or deleted on its own.
 4. Profile or global agent memory is out of scope. Never write there without explicit permission.
-5. Read back the exact line you wrote and confirm it has source, date and scope.
+5. Read back the file you wrote and confirm it has source, date and scope. `python3 tools/fact.py check` confirms the index matches the files.
 
 ## Anti-patterns
 
 - Appending a contradiction instead of replacing the old fact.
+- Growing one long notes file, or packing several facts into one fact file.
 - Promoting a single observation to a fact.
 - Copying client facts out of a company brain into `FACTS.md`, so two versions drift.
 - "Remembering" by pasting conversation excerpts.

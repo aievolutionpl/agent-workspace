@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.0
+
+Lessons from running several agents in one folder.
+
+- `tools/publish_lock.py`: one publisher per target. `begin` takes an exclusive lock and refuses when the live version differs from the last recorded deploy; `finish` records it, `adopt` lets a human clear a mismatch. No network calls, never publishes.
+- `tools/receipt.py`: a task is done only with a receipt (files exist, size, SHA-256, optional live URL with expected text) in `evidence/<task-id>/receipt.json`. `check.py` and `doctor` now report tasks marked done without a `pass` verdict and an ok receipt.
+- `tools/fact.py`: one short fact per file in `memory/facts/`, with `memory/FACTS.md` as a generated one-line index. Hand-written lines above the index markers are kept, so existing workspaces upgrade without losing facts.
+- `workspace-verify`, `workspace-memory` and `workspace-coordinate` use the new tools. Dreaming stays propose-only.
+- Lock files are never committed; deploy records follow the local-state rules (tracked only with `--track-memory`).
+
 ## 2.3.0
 
 - Three new skills cover campaign measurement, failing CI jobs and backlog priorities, with English and Polish router signals and worked examples.

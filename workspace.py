@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 SOURCE = Path(__file__).resolve().parent
 SKILL_ROOT = ".agents/skills"
 CLAUDE_ROOT = ".claude/skills"
@@ -39,6 +39,7 @@ FILES = (
     "GUIDE.md", "SKILL_MAP.md", "memory/DECISIONS.md", "memory/ACTIVITY.json",
     "templates/activity.md", "templates/report.md", "templates/learning-proposal.md",
     "tools/review.py", "tools/check.py", "tools/index.py", "tools/route.py", "ROUTER.md", "templates/CONTEXT.md",
+    "tools/publish_lock.py", "tools/receipt.py", "tools/fact.py",
     "examples/review-loop/activity.json", "examples/review-loop/evidence-a.md",
     "examples/review-loop/evidence-b.md", "examples/review-loop/evidence-c.md",
     "examples/community-garden/brief.md", "examples/community-garden/source-notes.md",
@@ -372,8 +373,8 @@ def walk_problems(target):
     if not regular(SOURCE / "starter", "tools/check.py"):
         return []
     import runpy
-    broken, sizes, _ = runpy.run_path(str(SOURCE / "starter" / "tools" / "check.py"))["check"](target)
-    return [f"walk test: {row}" for row in broken + sizes]
+    broken, sizes, _, gaps = runpy.run_path(str(SOURCE / "starter" / "tools" / "check.py"))["check"](target)
+    return [f"walk test: {row}" for row in broken + sizes + gaps]
 
 
 def doctor(raw, no_git):
