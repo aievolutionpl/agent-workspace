@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0
+
+- `workspace.py install [<folder>]`: one command for an installing agent. Creates the shared workspace (default `~/AgentWorkspace`, or `$AGENT_WORKSPACE`) set up for every agent at once (`AGENTS.md`, `CLAUDE.md` + `.claude/skills/`, `GEMINI.md`, `.agents/skills/`), upgrades it in place when it already exists, falls back to a plain folder without Git, then runs `doctor`. `--agents-md-only` skips the Claude Code mirror and Gemini pointer.
+- `INSTALL.md`: step-by-step instructions for any agent asked to install the workspace from this repository. The root `AGENTS.md` (also loaded through the new root `CLAUDE.md` and `GEMINI.md`) sends installing agents there instead of letting them edit the starter.
+
 ## 2.5.0
 
 - `tools/publish_lock.py`: every change to a target (`begin`, `finish`, `abort`, `adopt`, stale takeover) runs under one short per-target OS file lock (`fcntl.flock`, or `msvcrt.locking` on Windows), closing the whole class of interleaving races instead of patching each path. The operating system releases the lock when a process dies, so there is no stale mutex to reclaim. `--wait` sets how long to wait for a busy target.

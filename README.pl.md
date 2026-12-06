@@ -47,6 +47,16 @@ Zamiast trzymać wiedzę tylko w historii czatu, agent zapisuje informacje, decy
 
 ## Szybki start
 
+### Niech agent zainstaluje go sam
+
+Wklej to do Codex, Claude Code, Hermes, Cursor albo innego agenta z terminalem:
+
+> Sklonuj https://github.com/aievolutionpl/agent-workspace i postępuj według INSTALL.md, żeby przygotować mój Agent Workspace.
+
+Agent uruchamia `python3 workspace.py install`, które tworzy jeden wspólny folder (domyślnie `~/AgentWorkspace`) z pamięcią, tablicą zadań, aktywnym kontekstem, 36 skillami i plikami wejściowymi dla każdego agenta (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills/`, `.claude/skills/`), a potem sprawdza go przez `doctor`. Każdy agent, którego później otworzysz w tym folderze, korzysta z tego samego workspace'u. Ponowne uruchomienie aktualizuje go na miejscu i zachowuje Twoje notatki. Szczegóły: [INSTALL.md](INSTALL.md).
+
+### Albo ręcznie
+
 ```bash
 git clone https://github.com/aievolutionpl/agent-workspace.git
 cd agent-workspace
@@ -247,6 +257,8 @@ Zapożyczone z [Interpretable Context Methodology](https://arxiv.org/abs/2603.16
 Przewodnik: [PROJECT_MEMORY](starter/PROJECT_MEMORY.md). Pamięć projektu jest oddzielna od pamięci profilu agenta.
 
 ## Aktualizacja
+
+Instalacja przez `install`? Zrób `git pull` w starterze i uruchom ponownie `python3 workspace.py install [<folder>]`. W przeciwnym razie:
 
 ```bash
 cd agent-workspace && git pull

@@ -47,6 +47,16 @@ Instead of keeping knowledge only in the chat history, the agent writes informat
 
 ## Quick start
 
+### Let your agent install it
+
+Paste this into Codex, Claude Code, Hermes, Cursor or any agent with a terminal:
+
+> Clone https://github.com/aievolutionpl/agent-workspace and follow its INSTALL.md to set up my Agent Workspace.
+
+The agent runs `python3 workspace.py install`, which creates one shared folder (default `~/AgentWorkspace`) with memory, the task board, active context, 36 skills and entry files for every agent (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills/`, `.claude/skills/`), then checks it with `doctor`. Every agent you open in that folder later shares the same workspace. Running it again upgrades in place and keeps your notes. See [INSTALL.md](INSTALL.md).
+
+### Or by hand
+
 ```bash
 git clone https://github.com/aievolutionpl/agent-workspace.git
 cd agent-workspace
@@ -247,6 +257,8 @@ Borrowed from [Interpretable Context Methodology](https://arxiv.org/abs/2603.160
 Playbook: [PROJECT_MEMORY](starter/PROJECT_MEMORY.md). Project memory stays separate from your agent's profile memory.
 
 ## Upgrading
+
+Installed with `install`? `git pull` in the starter, then rerun `python3 workspace.py install [<folder>]`. Otherwise:
 
 ```bash
 cd agent-workspace && git pull

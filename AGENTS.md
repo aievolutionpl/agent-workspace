@@ -1,4 +1,12 @@
-# Working on this repository
+# Agent Workspace starter
+
+## Asked to install or set up the workspace?
+
+If the user asked you to install, set up or create their Agent Workspace (or just gave you this repository's link), do not edit this repository. Follow [INSTALL.md](INSTALL.md): it creates one shared workspace folder (default `~/AgentWorkspace`) with memory, tasks, skills and instructions for every agent, using `python3 workspace.py install`. Then continue in that folder, not here.
+
+## Working on this repository
+
+Only when the user asked you to change the starter itself:
 
 This repo is the Agent Workspace starter, not a workspace. `starter/` is copied into new workspaces by `workspace.py`.
 

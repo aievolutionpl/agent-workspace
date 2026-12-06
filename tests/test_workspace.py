@@ -55,6 +55,45 @@ class StarterTests(unittest.TestCase):
         self.assertEqual((self.home / "auth.json").read_text(), "synthetic private sentinel")
         self.cli("doctor", self.target)
 
+    def test_install_creates_shared_workspace_for_every_agent(self):
+        default = self.base / "AgentWorkspace"
+        self.cli("install", "--dry-run")
+        self.assertFalse(default.exists())
+        out = self.cli("install")
+        self.assertIn("Workspace structure OK", out)
+        self.assertIn("Installed.", out)
+        for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "TASKS.md", "ACTIVE_CONTEXT.md", "memory/FACTS.md"):
+            self.assertTrue((default / name).is_file(), name)
+        self.assertEqual({p.parent.name for p in default.glob(".claude/skills/*/SKILL.md")}, SKILLS)
+        self.assertEqual({p.parent.name for p in default.glob(".agents/skills/*/SKILL.md")}, SKILLS)
+        options = json.loads((default / ".workspace/manifest.json").read_text())["options"]
+        self.assertEqual(options, {"claude": True, "gemini": True, "track_memory": False})
+        # Rerunning upgrades in place and keeps the user's own notes.
+        (default / "TASKS.md").write_text("# Tasks\n- my task\n", encoding="utf-8")
+        self.assertIn("upgrading it in place", self.cli("install"))
+        self.assertEqual((default / "TASKS.md").read_text(), "# Tasks\n- my task\n")
+
+    def test_install_target_env_and_refusals(self):
+        self.env["AGENT_WORKSPACE"] = str(self.base / "deep" / "shared")
+        self.cli("install", "--agents-md-only", "--no-git")
+        shared = self.base / "deep" / "shared"
+        self.assertTrue((shared / "AGENTS.md").is_file())
+        self.assertFalse((shared / ".claude").exists())
+        self.assertFalse((shared / "GEMINI.md").exists())
+        self.assertFalse((shared / ".git").exists())
+        self.cli("install")  # plain folder upgrade does not demand Git
+        other = self.base / "not-a-workspace"
+        other.mkdir()
+        self.assertIn("is not a workspace", self.cli("install", other, ok=False))
+        self.assertIn("outside this starter", self.cli("install", ROOT / "new-ws", ok=False))
+        self.assertFalse((ROOT / "new-ws").exists())
+
+    def test_root_instructions_send_installing_agents_to_install_md(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertLess(agents.index("INSTALL.md"), agents.index("## Working on this repository"))
+        self.assertIn("python3 workspace.py install", (ROOT / "INSTALL.md").read_text(encoding="utf-8"))
+        self.assertEqual((ROOT / "CLAUDE.md").read_text(), "@AGENTS.md\n")
+
     def test_portable_folder_and_chat_prompt(self):
         self.env["PATH"] = ""
         self.target = self.base / "próba workspace"
