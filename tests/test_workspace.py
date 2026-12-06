@@ -83,6 +83,14 @@ class StarterTests(unittest.TestCase):
         self.assertFalse((shared / "GEMINI.md").exists())
         self.assertFalse((shared / ".git").exists())
         self.cli("install")  # plain folder upgrade does not demand Git
+        missing = self.base / "new-parent" / "ws"
+        self.assertIn("would be created", self.cli("install", missing, "--dry-run"))
+        self.assertFalse(missing.parent.exists())
+        if shutil.which("git"):
+            with_git = self.base / "with-git"
+            self.cli("install", with_git)
+            self.env["PATH"] = ""
+            self.assertIn("Installed.", self.cli("install", with_git))
         other = self.base / "not-a-workspace"
         other.mkdir()
         self.assertIn("is not a workspace", self.cli("install", other, ok=False))

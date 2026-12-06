@@ -75,7 +75,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def target_for_init(raw):
+def target_for_init(raw, missing_parent_ok=False):
     path = raw.expanduser().absolute()
     if path.exists() or path.is_symlink():
         raise ValueError(f"target already exists: {path}; choose a new directory or use upgrade")
@@ -87,7 +87,7 @@ def target_for_init(raw):
         raise ValueError("choose a destination outside Hermes home")
     if target.is_relative_to(SOURCE):
         raise ValueError("choose a destination outside this starter checkout")
-    if not target.parent.is_dir():
+    if not target.parent.is_dir() and not (missing_parent_ok and not target.parent.exists()):
         raise ValueError(f"parent directory must already exist: {target.parent}")
     return target
 
@@ -207,7 +207,7 @@ def legacy_hashes():
 
 
 def init(raw, dry_run, no_git, options):
-    target = target_for_init(raw)
+    target = target_for_init(raw, missing_parent_ok=dry_run)
     if not no_git and shutil.which("git") is None:
         raise ValueError("Git is required and was not found on PATH")
     files = rendered(options)
@@ -440,7 +440,9 @@ def install(raw, dry_run, no_git, options):
     if target.exists() or target.is_symlink():
         if not target.is_dir() or not regular(target, "START_HERE.md"):
             raise ValueError(f"{target} exists and is not a workspace; choose another path")
-        no_git = no_git or not (target / ".git").is_dir()
+        if not no_git and (target / ".git").is_dir() and shutil.which("git") is None:
+            print("Git was not found on PATH: skipping the Git checks.")
+        no_git = no_git or not (target / ".git").is_dir() or shutil.which("git") is None
         print("A workspace is already there: upgrading it in place. Your notes, tasks and memory are kept.")
         upgrade(target, dry_run, options)
     else:
