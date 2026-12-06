@@ -120,6 +120,25 @@ class RouterTests(unittest.TestCase):
             )
             self.assertEqual(bad.returncode, 2)
 
+    def test_installed_skill_discovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def install(name):
+                folder = root / name
+                folder.mkdir()
+                (folder / "SKILL.md").write_text(
+                    "---\nname: " + name + "\ndescription: Dobiera fonty oraz typografie.\n---\n",
+                    encoding="utf-8")
+            install("type-system")
+            select = API["route_installed"]
+            self.assertEqual(select("Dobierz fonty i typografię", root)["next_skill"], "type-system")
+            self.assertEqual(select("type-system", root, client=True)["route"],
+                             ["workspace-company-brain", "type-system"])
+            install("type-guide")
+            self.assertIsNone(select("fonty i typografię", root)["next_skill"])
+            self.assertEqual(select("type-system", root, skill="workspace-plan")["next_skill"],
+                             "workspace-plan")
+
     def test_generated_workspace(self):
         with tempfile.TemporaryDirectory() as temp:
             dest = Path(temp) / "generated"

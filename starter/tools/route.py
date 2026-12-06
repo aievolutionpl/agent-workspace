@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import unicodedata
+from pathlib import Path
 
 MAX_BRIEF = 4096
 # Weight, normalized EN/PL signals, proposed sequential route.
@@ -122,6 +123,53 @@ def route(brief, *, skill=None, client=False):
     }
 
 
+def installed_matches(brief, directory):
+    """Rank installed project skills from names and front matter, without running them."""
+    text = normalize(brief)
+    words = set(re.findall(r"[a-z0-9]{3,}", text))
+    words -= {"the", "and", "for", "with", "this", "use", "dla", "sie", "oraz", "prosze", "zrob", "chce"}
+    ranked = []
+    if not words:
+        return []
+    for path in sorted(directory.glob("*/SKILL.md")):
+        name = path.parent.name
+        if name in SKILLS or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            continue
+        try:
+            with path.open(encoding="utf-8") as stream:
+                header = stream.read(8192)
+        except (OSError, UnicodeError):
+            continue
+        front = re.match(r"^---\s*\n(.*?)\n---(?:\n|$)", header, re.S)
+        if not front:
+            continue
+        desc = re.search(r"^description:[ \t]*(.*(?:\n[ \t]+[^\n]*)*)", front[1], re.M)
+        vocabulary = set(re.findall(r"[a-z0-9]{3,}", normalize(desc[1] if desc else "")))
+        parts = set(name.split("-"))
+        explicit = re.search(r"(?<![a-z0-9-])" + re.escape(name) + r"(?![a-z0-9-])", text)
+        overlap = words & vocabulary
+        points = (100 if explicit else 0) + 3 * len(words & parts) + len(overlap)
+        if explicit or (points >= 2 and len(words & (vocabulary | parts)) >= 2):
+            ranked.append((points, name))
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return ranked
+
+
+def route_installed(brief, directory, *, skill=None, client=False):
+    result = route(brief, skill=skill, client=client)
+    ranked = installed_matches(brief, directory) if not skill else []
+    result["installed_candidates"] = [name for _, name in ranked[:4]]
+    if not ranked or (len(ranked) > 1 and ranked[0][0] == ranked[1][0]):
+        return result
+    score, name = ranked[0]
+    if score < 100 and result["status"] != "no_match":
+        return result
+    steps = ["workspace-company-brain", name] if client else [name]
+    result.update(status="matched", primary=name, next_skill=steps[0], route=steps,
+                  candidates=[name], reason="Matched a locally installed project skill.")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", nargs="?", help="short non-sensitive task description")
@@ -145,7 +193,8 @@ def main():
     else:
         brief = args.brief or ""
     try:
-        result = route(brief, skill=args.skill, client=args.client)
+        result = route_installed(brief, Path(__file__).resolve().parents[1] / ".agents" / "skills",
+                                 skill=args.skill, client=args.client)
     except ValueError as exc:
         parser.error(str(exc))
     if args.json:
@@ -154,6 +203,8 @@ def main():
         print("Status:", result["status"])
         print("Next skill:", result["next_skill"] or "choose manually")
         print("Route:", " -> ".join(result["route"]) or "(none)")
+        if result["installed_candidates"]:
+            print("Installed alternatives:", ", ".join(result["installed_candidates"]))
         print("Candidates:", ", ".join(result["candidates"]) or "(none)")
         print(result["reason"])
         print("Advice only. Load one stage; no tools, installs or external actions are authorized.")
