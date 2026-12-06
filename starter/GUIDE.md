@@ -3,7 +3,7 @@
 ## Daily loop / Na co dzień
 
 1. **Resume.** Read `ACTIVE_CONTEXT.md` then the relevant item in `TASKS.md`. Use the [skill router](ROUTER.md) to recommend the next skill; load only the skill that fits the current bottleneck. / Wznów od kontekstu i jednej karty; dobierz skill do następnej czynności.
-2. **Deliver.** Put the result in `output/` and record how you checked it in a short note under `evidence/`. Link both from the task; distinguish checked results from drafts. / Zapisz wynik i dowód sprawdzenia, a na tablicy zostaw linki.
+2. **Deliver.** Put the result in `output/` and record how you checked it in a short note under `evidence/`, plus a receipt from `python3 tools/receipt.py <task-id> --file ...` before calling it done. Publish only through `tools/publish_lock.py` so two sessions never overwrite each other. Link both from the task; distinguish checked results from drafts. / Zapisz wynik i dowód sprawdzenia, a na tablicy zostaw linki.
 3. **Close.** Update the task once; leave the next action in `ACTIVE_CONTEXT.md`. Log a structured activity entry only if you want it included in reports. / Zaktualizuj zadanie i podaj pierwszy kolejny krok. Dodaj wpis do dziennika, jeśli ma trafić do raportu.
 
 ## Memory layers / Warstwy pamięci
@@ -12,7 +12,7 @@
 | --- | --- |
 | What now? / Co teraz? | `ACTIVE_CONTEXT.md` — just the current handoff, not a diary. |
 | Is this work complete? / Czy zadanie gotowe? | `TASKS.md` — authoritative current task status and evidence pointer. |
-| What do we know? / Co wiemy? | `memory/FACTS.md` — confirmed project facts with evidence and review date. |
+| What do we know? / Co wiemy? | `memory/facts/` — one confirmed fact per file; `memory/FACTS.md` is its one-line index (`tools/fact.py`). |
 | Why this choice? / Dlaczego ten wybór? | `memory/DECISIONS.md` — dated decision and when to reconsider it. |
 | What happened? / Co się wydarzyło? | `memory/ACTIVITY.json` — selected historical snapshots, not another live board. |
 | How do we do this again? / Jak to powtórzyć? | A reviewed `SKILL.md` — reusable procedure, not session history. |

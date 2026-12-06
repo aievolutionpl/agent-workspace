@@ -23,6 +23,7 @@ cache/
 /memory/
 /evidence/
 /reports/
+/.workspace/deploys/
 /learning/
 # <<< local-state
 
@@ -31,6 +32,7 @@ cache/
 /projects/
 /output/
 /.workspace/incoming/
+/.workspace/locks/
 AGENTS.override.md
 CLAUDE.local.md
 __pycache__/

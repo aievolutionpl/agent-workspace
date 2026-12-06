@@ -16,6 +16,7 @@ ROOT_FILES = {
     "history/1.x.json", "scripts/check_links.py",
     ".github/workflows/ci.yml", ".github/workflows/links.yml", ".github/workflows/release.yml",
     "tests/test_public_tree.py", "tests/test_workspace.py", "tests/test_review.py", "tests/test_router.py",
+    "tests/test_tools.py",
     "assets/workspace-banner.webp", "assets/workspace-map.webp", "assets/first-task-flow.webp",
     "assets/workspace-anatomy.webp", "assets/skills-stack.webp",
     "assets/readme/hero.webp",

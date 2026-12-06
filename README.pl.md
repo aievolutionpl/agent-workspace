@@ -138,6 +138,16 @@ Wyobraź sobie małą firmę, która chce poprawić swój landing page. To przyk
 
 Wybór agentów jest przykładowy, ich role nie są narzucone. Wspólny folder nie synchronizuje automatycznie urządzeń ani nie koordynuje równoległych zadań. Jeden rekord powinien mieć jednego autora; przy wielu wykonawcach skorzystaj z [workspace-coordinate](starter/.agents/skills/workspace-coordinate/SKILL.md).
 
+### Kilku agentów, jeden folder
+
+Trzy rzeczy, które psują się, gdy kilka sesji dzieli workspace, i lokalne narzędzie na każdą z nich:
+
+| Problem | Zabezpieczenie |
+| --- | --- |
+| Dwie sesje publikują naraz i nadpisują się nawzajem | `tools/publish_lock.py begin <cel> --live <wersja>` bierze wyłączną blokadę i **odmawia, jeśli wersja na produkcji zmieniła się od ostatniego zapisanego wdrożenia**. `finish` zapisuje nową wersję; rozbieżność może wyjaśnić tylko człowiek (`adopt`). Narzędzie samo niczego nie publikuje i nie łączy się z siecią. |
+| „Zrobione” to deklaracja, nie dowód | `tools/receipt.py <task-id> --file <plik> [--url <strona> --expect "<tekst>"]` zapisuje `evidence/<task-id>/receipt.json`: plik istnieje, ma rozmiar i hash, strona odpowiada. `check.py` i `doctor` oznaczają każde zadanie „done” bez werdyktu `pass` i poprawnego paragonu. |
+| Pamięć gnije, gdy rośnie | Jeden krótki fakt na plik w `memory/facts/`, a `memory/FACTS.md` to generowany indeks po jednej linii. `tools/fact.py add` wymaga źródła i zakresu, a `--replace` usuwa zastąpiony fakt zamiast zostawiać obok niego sprzeczność. |
+
 ### Nauka bez cichych zmian
 
 Raporty dzienne i tygodniowe korzystają z lokalnego dziennika aktywności. **Dreaming** szuka powtarzającego się wzorca popartego dowodami z różnych zadań. Proponuje jedną małą, odwracalną poprawkę lub nie proponuje żadnej, jeżeli dowodów jest za mało. Nigdy sam nie nadpisuje pamięci ani skilli. Polecenia, fikcyjne dane demo i proces akceptacji: [GUIDE](starter/GUIDE.md).
@@ -226,7 +236,7 @@ Zapożyczone z [Interpretable Context Methodology](https://arxiv.org/abs/2603.16
 | --- | --- | --- |
 | `ACTIVE_CONTEXT.md` | Bieżący cel, blokadę, następny krok | Całej tablicy zadań |
 | `TASKS.md` | ID, właściciela, status, link do dowodu | Domysłów oznaczonych jako gotowe |
-| `memory/FACTS.md` | Potwierdzone fakty ze źródłem | Chwilowych obserwacji |
+| `memory/facts/<slug>.md` | Jeden potwierdzony fakt ze źródłem (indeks w `memory/FACTS.md`) | Chwilowych obserwacji, kilku faktów w jednym pliku |
 | `memory/DECISIONS.md` | Kto, dlaczego, kiedy wrócić | Wniosków bez decydenta |
 | `projects/<id>/CONTEXT.md` | Dokładne wejścia, proces i kontrola | Faktów i szkiców kopiowanych z innych plików |
 | `output/<task-id>/` | Wynik pojedynczego przebiegu | Stałych materiałów referencyjnych |

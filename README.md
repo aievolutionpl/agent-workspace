@@ -138,6 +138,16 @@ Imagine a small business asks you to improve its landing page. This is an illust
 
 The agents are examples; their roles are not hard-coded. Sharing a folder is not automatic synchronization or concurrent task orchestration. Use one writer per shared record, and [workspace-coordinate](starter/.agents/skills/workspace-coordinate/SKILL.md) when multiple contributors are involved.
 
+### Several agents, one folder
+
+Three things that bite when a few sessions share a workspace, and the local tool that handles each:
+
+| Problem | Guard |
+| --- | --- |
+| Two sessions publish at once and overwrite each other | `tools/publish_lock.py begin <target> --live <version>` takes an exclusive lock and **refuses if the live version changed since the last recorded deploy**. `finish` records the new version; only a human clears a mismatch with `adopt`. It never publishes or calls the network itself. |
+| "Done" is a claim, not proof | `tools/receipt.py <task-id> --file <artifact> [--url <page> --expect "<text>"]` writes `evidence/<task-id>/receipt.json`: the file exists, its size and hash, the live page answers. `check.py` and `doctor` flag every task marked done without a `pass` verdict and an ok receipt. |
+| Memory rots as it grows | One short fact per file in `memory/facts/`, and `memory/FACTS.md` is a generated one-line index. `tools/fact.py add` requires source and scope, and `--replace` deletes the fact it supersedes instead of leaving a contradiction next to it. |
+
 ### Learning without silent changes
 
 Daily and weekly reports read a local activity journal. **Dreaming** looks for a recurring pattern backed by evidence across tasks and proposes one small, reversible improvement, or no change if evidence is insufficient. It never rewrites memory or skills by itself. See [GUIDE](starter/GUIDE.md) for commands, fictional demo data and human review.
@@ -226,7 +236,7 @@ Borrowed from [Interpretable Context Methodology](https://arxiv.org/abs/2603.160
 | --- | --- | --- |
 | `ACTIVE_CONTEXT.md` | Current outcome, blocker, next action | The whole task board |
 | `TASKS.md` | ID, owner, status, evidence link | Guesses marked as done |
-| `memory/FACTS.md` | Verified statements with a source | Temporary observations |
+| `memory/facts/<slug>.md` | One verified statement with a source (indexed in `memory/FACTS.md`) | Temporary observations, several facts per file |
 | `memory/DECISIONS.md` | Who decided, why, when to revisit | Conclusions without authority |
 | `projects/<id>/CONTEXT.md` | Exact project inputs, process and check | Facts or drafts copied from other files |
 | `output/<task-id>/` | The deliverable for a particular run | Stable reference material |

@@ -21,7 +21,8 @@ Done means someone checked the saved artifact against written criteria. A succes
    - visual: render or open it at the target size and look;
    - data: recompute one total or sample row by hand.
 4. Record every criterion as `pass`, `fail` or `blocked` with the exact check in `evidence/<task-id>/verify.md` (template below). **Line 1 is the overall verdict** (`pass`, `fail: <why>` or `blocked: <why>`) so status can be read from disk; `python3 tools/check.py` lists every task's verdict.
-5. Only when every criterion is `pass` (and line 1 says `pass`) may the task move to done. A fail stops the work at this step; fixing it downstream only amplifies the error. Otherwise keep it open and name the failing or blocked item as the next action.
+5. Leave a receipt that the artifact is really there: `python3 tools/receipt.py <task-id> --file output/<task-id>/<file>` (add `--url <live page>` and `--expect "<text>"` for anything published). It writes `evidence/<task-id>/receipt.json` with size, hash and HTTP status. A receipt proves existence, `verify.md` proves correctness; you need both.
+6. Only when every criterion is `pass`, line 1 says `pass` and the receipt printed `receipt ok` may the task move to done. A fail stops the work at this step; fixing it downstream only amplifies the error. Otherwise keep it open and name the failing or blocked item as the next action.
 
 ## Evidence note template
 
@@ -38,6 +39,7 @@ Not checked: <anything out of scope, stated plainly>
 ## Anti-patterns
 
 - Marking done because the agent said "completed" or a command printed nothing.
+- Marking done with no receipt, or with a receipt that says `ok: false`.
 - Checking that a file exists instead of what it says.
 - Silently dropping a criterion that could not run. Write `blocked` and why.
 - Fixing the artifact during verification without recording the failed first check.
