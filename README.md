@@ -145,8 +145,8 @@ Three things that bite when a few sessions share a workspace, and the local tool
 | Problem | Guard |
 | --- | --- |
 | Two sessions publish at once and overwrite each other | `tools/publish_lock.py begin <target> --live <version>` takes an exclusive lock and **refuses if the live version changed since the last recorded deploy**. `finish` records the new version; only a human clears a mismatch with `adopt`. It never publishes or calls the network itself. |
-| "Done" is a claim, not proof | `tools/receipt.py <task-id> --file <artifact> [--url <page> --expect "<text>"]` writes `evidence/<task-id>/receipt.json`: the file exists, its size and hash, the live page answers. `check.py` and `doctor` flag every task marked done without a `pass` verdict and an ok receipt. |
-| Memory rots as it grows | One short fact per file in `memory/facts/`, and `memory/FACTS.md` is a generated one-line index. `tools/fact.py add` requires source and scope, and `--replace` deletes the fact it supersedes instead of leaving a contradiction next to it. |
+| "Done" is a claim, not proof | `tools/receipt.py <task-id> --file <artifact> [--url <page> --expect "<text>"]` writes `evidence/<task-id>/receipt.json`: the file exists, its size and hash, the live page answers. `check.py` and `doctor` flag every task marked done without a `pass` verdict and an ok receipt, or whose file changed after its receipt. |
+| Memory rots as it grows | One short fact per file in `memory/facts/`, and `memory/FACTS.md` is a generated one-line index. `tools/fact.py add` requires source and scope, `--replace` deletes the fact it supersedes instead of leaving a contradiction next to it, and `--review-by` makes `check.py` flag a fact once it may have expired. |
 
 ### Learning without silent changes
 

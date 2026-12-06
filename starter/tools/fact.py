@@ -1,6 +1,7 @@
 """One short fact per file, one line per fact in the index.
 
     python3 tools/fact.py add "Shop opens at 9:00 on weekdays" --source projects/shop/brief.md --scope hours
+    python3 tools/fact.py add "Summer price list is valid" --source <link> --scope pricing --review-by 2030-09-01
     python3 tools/fact.py add "Shop opens at 8:30 on weekdays" --source <link> --scope hours --replace shop-opens-at-9-00
     python3 tools/fact.py remove <slug>
     python3 tools/fact.py index        (rebuild the index from memory/facts/)
@@ -9,7 +10,8 @@
 Each fact lives in memory/facts/<slug>.md with its source, date and scope. memory/FACTS.md keeps
 the generated one-line index between the markers below; anything you wrote above them stays.
 A fact is one statement of at most 200 characters. Replacing a fact deletes the old file and
-names it in the new one, so a contradiction never sits next to the fact it replaced.
+names it in the new one, so a contradiction never sits next to the fact it replaced. Facts that
+can expire get --review-by; tools/check.py lists them once that date has passed.
 Standard library only; touches only memory/.
 """
 import argparse
@@ -69,7 +71,8 @@ def lines(root):
         if path.is_symlink() or not path.is_file():
             continue
         meta = parse(path)
-        tail = ", ".join(v for v in (meta.get("scope"), meta.get("date")) if v)
+        review = f"review by {meta['review-by']}" if meta.get("review-by") else ""
+        tail = ", ".join(v for v in (meta.get("scope"), meta.get("date"), review) if v)
         rows.append(f"- [{meta['statement']}](facts/{path.name})" + (f" ({tail})" if tail else ""))
     return rows
 
@@ -94,12 +97,21 @@ def rebuild(root):
     return count
 
 
-def add(root, statement, source, scope, when, slug, replace):
+def add(root, statement, source, scope, when, slug, replace, review_by=""):
     statement = " ".join(statement.split())
     if not statement or len(statement) > MAX_CHARS or "\n" in statement:
         raise ValueError(f"a fact is one statement of 1-{MAX_CHARS} characters; split longer notes")
     if not source.strip() or not scope.strip():
         raise ValueError("--source and --scope are required: a fact without them is a guess")
+    for label, value in (("--date", when), ("--review-by", review_by)):
+        # Exactly YYYY-MM-DD: newer Pythons also accept 20300101 or week dates, which check.py would miss.
+        if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"{label} must be YYYY-MM-DD")
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                raise ValueError(f"{label} is not a real date: {value}") from None
     slug = slug or slugify(statement)
     if not SLUG.fullmatch(slug):
         raise ValueError("slug: lowercase letters, digits and single hyphens")
@@ -111,6 +123,8 @@ def add(root, statement, source, scope, when, slug, replace):
     if dest.exists() and dest != old:
         raise ValueError(f"memory/facts/{slug}.md exists; use --replace {slug} or pick --slug")
     front = [f"source: {source.strip()}", f"date: {when}", f"scope: {scope.strip()}"]
+    if review_by:
+        front.append(f"review-by: {review_by}")
     if replace:
         front.append(f"replaces: {parse(old)['statement']} ({replace})")
     write(dest, "---\n" + "\n".join(front) + f"\n---\n# {statement}\n")
@@ -132,6 +146,7 @@ def main(argv=None):
     a.add_argument("--date", default=date.today().isoformat())
     a.add_argument("--slug", default="")
     a.add_argument("--replace", default="", help="slug of the fact this one supersedes")
+    a.add_argument("--review-by", default="", help="YYYY-MM-DD after which the fact must be confirmed again")
     r = commands.add_parser("remove")
     r.add_argument("slug")
     commands.add_parser("index")
@@ -140,7 +155,7 @@ def main(argv=None):
     root = args.root.resolve()
     try:
         if args.command == "add":
-            return add(root, args.statement, args.source, args.scope, args.date, args.slug, args.replace)
+            return add(root, args.statement, args.source, args.scope, args.date, args.slug, args.replace, args.review_by)
         if args.command == "remove":
             path = folder(root) / f"{args.slug}.md"
             if not SLUG.fullmatch(args.slug) or not path.is_file():
