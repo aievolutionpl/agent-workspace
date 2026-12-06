@@ -145,8 +145,8 @@ Trzy rzeczy, które psują się, gdy kilka sesji dzieli workspace, i lokalne nar
 | Problem | Zabezpieczenie |
 | --- | --- |
 | Dwie sesje publikują naraz i nadpisują się nawzajem | `tools/publish_lock.py begin <cel> --live <wersja>` bierze wyłączną blokadę i **odmawia, jeśli wersja na produkcji zmieniła się od ostatniego zapisanego wdrożenia**. `finish` zapisuje nową wersję; rozbieżność może wyjaśnić tylko człowiek (`adopt`). Narzędzie samo niczego nie publikuje i nie łączy się z siecią. |
-| „Zrobione” to deklaracja, nie dowód | `tools/receipt.py <task-id> --file <plik> [--url <strona> --expect "<tekst>"]` zapisuje `evidence/<task-id>/receipt.json`: plik istnieje, ma rozmiar i hash, strona odpowiada. `check.py` i `doctor` oznaczają każde zadanie „done” bez werdyktu `pass` i poprawnego paragonu. |
-| Pamięć gnije, gdy rośnie | Jeden krótki fakt na plik w `memory/facts/`, a `memory/FACTS.md` to generowany indeks po jednej linii. `tools/fact.py add` wymaga źródła i zakresu, a `--replace` usuwa zastąpiony fakt zamiast zostawiać obok niego sprzeczność. |
+| „Zrobione” to deklaracja, nie dowód | `tools/receipt.py <task-id> --file <plik> [--url <strona> --expect "<tekst>"]` zapisuje `evidence/<task-id>/receipt.json`: plik istnieje, ma rozmiar i hash, strona odpowiada. `check.py` i `doctor` oznaczają każde zadanie „done” bez werdyktu `pass` i poprawnego paragonu albo takie, którego plik zmienił się po wystawieniu paragonu. |
+| Pamięć gnije, gdy rośnie | Jeden krótki fakt na plik w `memory/facts/`, a `memory/FACTS.md` to generowany indeks po jednej linii. `tools/fact.py add` wymaga źródła i zakresu, `--replace` usuwa zastąpiony fakt zamiast zostawiać obok niego sprzeczność, a `--review-by` sprawia, że `check.py` zgłosi fakt, który mógł się zdezaktualizować. |
 
 ### Nauka bez cichych zmian
 

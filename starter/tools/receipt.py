@@ -57,6 +57,11 @@ def url_check(url, expect, timeout):
     try:
         with urlopen(request, timeout=timeout) as response:  # noqa: S310 - scheme checked above
             body = response.read(MAX_BODY)
+            declared = response.headers.get("Content-Length", "")
+            if declared.isdigit() and len(body) < min(int(declared), MAX_BODY):
+                row.update(status=response.status, bytes=len(body),
+                           error=f"response cut off: {len(body)} of {declared} bytes")
+                return row
             row.update(status=response.status, final_url=response.geturl(), bytes=len(body),
                        sha256=hashlib.sha256(body).hexdigest())
     except HTTPError as exc:

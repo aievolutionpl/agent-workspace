@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 SOURCE = Path(__file__).resolve().parent
 SKILL_ROOT = ".agents/skills"
 CLAUDE_ROOT = ".claude/skills"

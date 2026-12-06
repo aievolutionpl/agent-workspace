@@ -26,7 +26,7 @@ Every piece of information has exactly one home. Writing nothing is a valid resu
 
 1. Classify the item with the table. When two homes seem right, pick the narrower one.
 2. Before adding a fact, read the one-line index in `memory/FACTS.md`. If the new fact supersedes one, replace it: `python3 tools/fact.py add "<statement>" --source <link or file> --scope <area> --replace <old-slug>`. Note the previous value in the decision log if it mattered.
-3. One short fact per file (at most 200 characters): `python3 tools/fact.py add "<statement>" --source <link or file> --scope <area>`. Without a shell, write `memory/facts/<slug>.md` with `source`, `date` and `scope` frontmatter and the statement as its heading, then add one index line. Small files rot slower than one long notes doc: each can be replaced, dated or deleted on its own.
+3. One short fact per file (at most 200 characters): `python3 tools/fact.py add "<statement>" --source <link or file> --scope <area>`. Without a shell, write `memory/facts/<slug>.md` with `source`, `date` and `scope` frontmatter and the statement as its heading, then add one index line. Small files rot slower than one long notes doc: each can be replaced, dated or deleted on its own. A fact that can expire (prices, opening hours, a contact, a deadline) gets `--review-by YYYY-MM-DD`; `tools/check.py` lists it once that date passes, and you confirm it with `--replace` or remove it.
 4. Profile or global agent memory is out of scope. Never write there without explicit permission.
 5. Read back the file you wrote and confirm it has source, date and scope. `python3 tools/fact.py check` confirms the index matches the files.
 

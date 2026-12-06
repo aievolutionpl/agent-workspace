@@ -5,9 +5,12 @@ done tasks without proof and fact files missing from the index.
 
 Exit 1 when a relative link, an @import or a contract input does not resolve. Sizes, verdicts
 and proof gaps are reported, never fatal. A task marked done in TASKS.md needs line 1 of
-evidence/<id>/verify.md to say pass and evidence/<id>/receipt.json (tools/receipt.py) to be ok. Standard library only; reads files, never writes.
+evidence/<id>/verify.md to say pass and evidence/<id>/receipt.json (tools/receipt.py) to be ok,
+with every receipted file unchanged since. Facts whose review-by date has passed are listed too. Standard library only; reads files, never writes.
 Inspired by the walk test of Interpretable Context Methodology (arXiv:2603.16021).
 """
+from datetime import date
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -72,6 +75,24 @@ def done_tasks(root):
     return found
 
 
+REVIEW_BY = re.compile(r"^review-by:\s*(\d{4}-\d{2}-\d{2})\s*$", re.M)
+
+
+def receipt_drift(root, row):
+    """What changed since the receipt, for one file check; None when it still matches."""
+    name, recorded = row.get("path"), row.get("sha256")
+    if not isinstance(name, str) or not isinstance(recorded, str):
+        return None
+    path = root / name
+    if path.is_symlink() or not path.is_file():
+        return f"{name} disappeared"
+    try:
+        current = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return f"{name} became unreadable"
+    return None if current == recorded else f"{name} changed"
+
+
 def proof_gaps(root):
     gaps = []
     for task in done_tasks(root):
@@ -85,11 +106,18 @@ def proof_gaps(root):
         if not first or not first[0].lower().startswith("pass"):
             gaps.append(f"{task}: marked done but verify.md line 1 is not pass")
         try:
-            ok = receipt.is_file() and not receipt.is_symlink() and json.loads(receipt.read_text("utf-8"))["ok"] is True
-        except (ValueError, KeyError, TypeError):
-            ok = False
+            data = json.loads(receipt.read_text("utf-8")) if receipt.is_file() and not receipt.is_symlink() else {}
+            ok = data.get("ok") is True
+        except (ValueError, AttributeError, OSError):
+            data, ok = {}, False
         if not ok:
             gaps.append(f"{task}: marked done without an ok receipt (python3 tools/receipt.py {task} --file ...)")
+            continue
+        for row in data.get("checks", []):
+            changed = receipt_drift(root, row) if isinstance(row, dict) else None
+            if changed:
+                gaps.append(f"{task}: {changed} after its receipt; check it again and rerun tools/receipt.py")
+    today = date.today().isoformat()
     facts = root / "memory" / "facts"
     index = root / "memory" / "FACTS.md"
     if facts.is_dir() and not facts.is_symlink():
@@ -97,6 +125,10 @@ def proof_gaps(root):
         for path in sorted(facts.glob("*.md")):
             if f"(facts/{path.name})" not in listed:
                 gaps.append(f"memory/facts/{path.name}: not in the FACTS.md index (python3 tools/fact.py index)")
+            due = REVIEW_BY.search(path.read_text(encoding="utf-8", errors="replace")[:600])
+            if due and due.group(1) < today:
+                gaps.append(f"memory/facts/{path.name}: review by {due.group(1)} has passed; "
+                            "confirm it (fact.py add --replace) or remove it")
     return gaps
 
 
