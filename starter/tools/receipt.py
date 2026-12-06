@@ -37,7 +37,11 @@ def file_check(root, name):
     elif not path.is_file():
         row["error"] = "missing"
     else:
-        data = path.read_bytes()
+        try:
+            data = path.read_bytes()
+        except OSError as exc:  # unreadable or vanished: a failed check, never a crash
+            row["error"] = f"unreadable: {exc.strerror or exc}"
+            return row
         row.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), ok=len(data) > 0)
         if not data:
             row["error"] = "empty file"

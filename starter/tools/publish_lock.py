@@ -186,14 +186,23 @@ def abort(root, target, token):
 
 def adopt(root, target, live, reason):
     lock, record = paths(root, target)
-    if lock.exists():
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    try:  # hold the same exclusive lock as a publisher for the whole adoption
+        with lock.open("x", encoding="utf-8") as stream:
+            json.dump({"owner": "adopt", "token": secrets.token_hex(8), "started": now().isoformat(),
+                       "host": socket.gethostname(), "pid": os.getpid()}, stream)
+    except FileExistsError:
         print(f"refused: {target} is locked by {holder(lock)}")
         return 2
-    data = read_json(record, {}) or {}
-    entry = {"version": live, "previous": data.get("version"), "owner": "adopted",
-             "finished": now().isoformat(), "evidence": reason}
-    data.update(version=live, updated=entry["finished"], history=([entry] + data.get("history", []))[:HISTORY])
-    write_json(record, data)
+    try:
+        data = read_json(record, {}) or {}
+        entry = {"version": live, "previous": data.get("version"), "owner": "adopted",
+                 "finished": now().isoformat(), "evidence": reason}
+        data.update(version=live, updated=entry["finished"],
+                    history=([entry] + data.get("history", []))[:HISTORY])
+        write_json(record, data)
+    finally:
+        lock.unlink(missing_ok=True)
     print(f"adopted {target} = {live!r}")
     return 0
 

@@ -7,6 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "starter" / "tools"
@@ -79,6 +80,15 @@ class PublishLockTests(unittest.TestCase):
         self.assertEqual(self.call("begin", "site", "--live", "v1", "--owner", "c", "--break-stale")[0], 2)
         self.assertEqual(json.loads(lock.read_text())["owner"], "b")
 
+    def test_adopt_waits_for_publisher_and_leaves_no_lock(self):
+        _, out = self.call("begin", "site", "--live", "v1", "--owner", "codex")
+        self.assertEqual(self.call("adopt", "site", "--live", "v9", "--reason", "x")[0], 2)
+        self.assertEqual(self.call("finish", "site", "--token", self.token(out), "--version", "v2")[0], 0)
+        self.assertEqual(self.call("adopt", "site", "--live", "v3", "--reason", "owner checked")[0], 0)
+        self.assertFalse((self.root / ".workspace/locks/site.lock").exists())
+        record = json.loads((self.root / ".workspace/deploys/site.json").read_text())
+        self.assertEqual([e["version"] for e in record["history"]], ["v3", "v2"])
+
     def test_rejects_unsafe_target_name(self):
         self.assertEqual(self.call("begin", "../x", "--live", "v1", "--owner", "a")[0], 1)
 
@@ -103,6 +113,12 @@ class ReceiptTests(unittest.TestCase):
         self.assertFalse(json.loads((self.root / "evidence/T-1/receipt.json").read_text())["ok"])
         code, _ = run(self.main, "T-1", "--file", "../outside.md", "--root", self.root)
         self.assertEqual(code, 1)
+        run(self.main, "T-1", "--file", "output/T-1/a.md", "--root", self.root)
+        with patch.object(Path, "read_bytes", side_effect=PermissionError(13, "Permission denied")):
+            code, out = run(self.main, "T-1", "--file", "output/T-1/a.md", "--root", self.root)
+        self.assertEqual(code, 1, out)
+        self.assertIn("unreadable", out)
+        self.assertFalse(json.loads((self.root / "evidence/T-1/receipt.json").read_text())["ok"])
 
     def test_live_page_must_answer_with_expected_text(self):
         class Page(http.server.BaseHTTPRequestHandler):
