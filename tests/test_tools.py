@@ -60,6 +60,25 @@ class PublishLockTests(unittest.TestCase):
         self.assertEqual(record["version"], "v3")
         self.assertEqual([e["version"] for e in record["history"]], ["v3", "v2"])
 
+    def test_stale_takeover_is_serialized(self):
+        _, out = self.call("begin", "site", "--live", "v1", "--owner", "codex")
+        lock = self.root / ".workspace/locks/site.lock"
+        data = json.loads(lock.read_text())
+        data["started"] = "2000-01-01T00:00:00+00:00"
+        lock.write_text(json.dumps(data))
+        mutex = lock.with_suffix(".takeover")
+        mutex.write_text("busy")  # another session is mid-takeover
+        self.assertEqual(self.call("begin", "site", "--live", "v1", "--owner", "b", "--break-stale")[0], 2)
+        self.assertTrue(lock.exists())
+        mutex.unlink()
+        code, out = self.call("begin", "site", "--live", "v1", "--owner", "b", "--break-stale")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(lock.read_text())["owner"], "b")
+        self.assertFalse(mutex.exists())
+        # A fresh lock is never broken, even with --break-stale.
+        self.assertEqual(self.call("begin", "site", "--live", "v1", "--owner", "c", "--break-stale")[0], 2)
+        self.assertEqual(json.loads(lock.read_text())["owner"], "b")
+
     def test_rejects_unsafe_target_name(self):
         self.assertEqual(self.call("begin", "../x", "--live", "v1", "--owner", "a")[0], 1)
 
@@ -87,11 +106,22 @@ class ReceiptTests(unittest.TestCase):
 
     def test_live_page_must_answer_with_expected_text(self):
         class Page(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
             def do_GET(self):
+                if self.path == "/cut":  # chunked body that ends early
+                    self.send_response(200)
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.end_headers()
+                    self.wfile.write(b"5\r\nhello\r\n")
+                    self.close_connection = True
+                    return
                 code = 200 if self.path == "/" else 404
                 self.send_response(code)
+                body = b"Opening hours: 9-17"
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(b"Opening hours: 9-17")
+                self.wfile.write(body)
 
             def log_message(self, *args):
                 pass
@@ -107,6 +137,10 @@ class ReceiptTests(unittest.TestCase):
                              "--root", self.root)[0], 1)
         self.assertEqual(run(self.main, "T-2", "--url", base + "/gone", "--root", self.root)[0], 1)
         self.assertEqual(run(self.main, "T-2", "--url", "file:///etc/passwd", "--root", self.root)[0], 1)
+        # An interrupted response must overwrite an earlier ok receipt with a failed one.
+        self.assertEqual(run(self.main, "T-2", "--url", base + "/", "--root", self.root)[0], 0)
+        self.assertEqual(run(self.main, "T-2", "--url", base + "/cut", "--root", self.root)[0], 1)
+        self.assertFalse(json.loads((self.root / "evidence/T-2/receipt.json").read_text())["ok"])
 
 
 class FactTests(unittest.TestCase):
@@ -160,14 +194,17 @@ class ProofGapTests(unittest.TestCase):
             root = Path(temp)
             (root / "TASKS.md").write_text(
                 "| ID | Outcome | Status | Next | Evidence |\n| --- | --- | --- | --- | --- |\n"
-                "| A-1 | x | Done | - | - |\n| B-2 | y | Ready | - | - |\n", encoding="utf-8")
+                "| A-1 | x | Done | - | - |\n| B-2 | y | Ready | - | - |\n"
+                "| C-3 | Handle a \\| b pipes | Done | - | - |\n", encoding="utf-8")
             gaps = tool("check.py")["proof_gaps"](root)
             self.assertEqual(len([g for g in gaps if g.startswith("A-1")]), 2)
             self.assertFalse(any(g.startswith("B-2") for g in gaps))
+            self.assertEqual(len([g for g in gaps if g.startswith("C-3")]), 2)  # escaped pipe kept in cell
             (root / "evidence/A-1").mkdir(parents=True)
             (root / "evidence/A-1/verify.md").write_text("pass\n", encoding="utf-8")
             (root / "evidence/A-1/receipt.json").write_text('{"ok": true}', encoding="utf-8")
-            self.assertEqual(tool("check.py")["proof_gaps"](root), [])
+            gaps = tool("check.py")["proof_gaps"](root)
+            self.assertFalse(any(g.startswith("A-1") for g in gaps))
 
 
 if __name__ == "__main__":

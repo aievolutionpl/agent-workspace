@@ -82,16 +82,52 @@ def stale(lock, minutes):
         return True
 
 
+def take_over(lock, stale_minutes):
+    """Remove a stale lock, serialized so a takeover never deletes a lock someone just acquired."""
+    mutex = lock.with_suffix(".takeover")
+    try:
+        with mutex.open("x", encoding="utf-8") as stream:
+            stream.write(now().isoformat())
+    except FileExistsError:
+        print(f"refused: another session is taking over this lock ({mutex.name}). "
+              "If no one is, a human can delete that file.")
+        return False
+    try:
+        seen = (read_json(lock, {}) or {}).get("token")
+        if not stale(lock, stale_minutes):
+            print(f"refused: the lock is held by {holder(lock)} and is not stale")
+            return False
+        tomb = lock.with_name(f".{lock.name}.{secrets.token_hex(4)}.old")
+        try:
+            os.replace(lock, tomb)  # atomic: we now hold whatever lock was there
+        except FileNotFoundError:
+            return True  # its owner released it in the meantime
+        if (read_json(tomb, {}) or {}).get("token") != seen:
+            # A fresh lock replaced the stale one after our check: put it back and step aside.
+            try:
+                os.link(tomb, lock)
+            except OSError:
+                pass
+            tomb.unlink()
+            print("refused: the lock changed hands during takeover; retry 'begin' without --break-stale")
+            return False
+        print(f"breaking stale lock held by {holder(tomb)}")
+        tomb.unlink()
+        return True
+    finally:
+        mutex.unlink(missing_ok=True)
+
+
 def begin(root, target, live, owner, stale_minutes, break_stale):
     lock, record = paths(root, target)
     lock.parent.mkdir(parents=True, exist_ok=True)
     if lock.exists() or lock.is_symlink():
-        if not (break_stale and stale(lock, stale_minutes)):
+        if not break_stale:
             print(f"refused: {target} is being published by {holder(lock)}. Wait, or after "
                   f"{stale_minutes} min ask a human before --break-stale.")
             return 2
-        print(f"breaking stale lock held by {holder(lock)}")
-        lock.unlink()
+        if not take_over(lock, stale_minutes):
+            return 2
     token = secrets.token_hex(8)
     data = {"owner": owner, "token": token, "started": now().isoformat(),
             "host": socket.gethostname(), "pid": os.getpid(), "live": live}

@@ -56,7 +56,8 @@ def done_tasks(root):
         return []
     found, status = [], None
     for line in board.read_text(encoding="utf-8", errors="replace").splitlines():
-        cells = [c.strip().strip("*`") for c in line.strip().strip("|").split("|")]
+        row = re.sub(r"^\||(?<!\\)\|$", "", line.strip())
+        cells = [c.strip().strip("*`") for c in re.split(r"(?<!\\)\|", row)]  # keep escaped \| in cells
         if not line.lstrip().startswith("|") or len(cells) < 2:
             status = None
             continue

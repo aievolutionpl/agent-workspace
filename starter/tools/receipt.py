@@ -13,6 +13,7 @@ not replace verify.md, which proves it is right. Standard library only.
 import argparse
 from datetime import datetime, timezone
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -57,7 +58,7 @@ def url_check(url, expect, timeout):
     except HTTPError as exc:
         row.update(status=exc.code, error=f"HTTP {exc.code}")
         return row
-    except (URLError, OSError, ValueError) as exc:
+    except (URLError, HTTPException, OSError, ValueError) as exc:  # IncompleteRead included
         row["error"] = f"no answer: {getattr(exc, 'reason', exc)}"
         return row
     row["ok"] = 200 <= row["status"] < 300
