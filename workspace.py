@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 SOURCE = Path(__file__).resolve().parent
 SKILL_ROOT = ".agents/skills"
 CLAUDE_ROOT = ".claude/skills"
@@ -75,7 +75,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def target_for_init(raw):
+def target_for_init(raw, missing_parent_ok=False):
     path = raw.expanduser().absolute()
     if path.exists() or path.is_symlink():
         raise ValueError(f"target already exists: {path}; choose a new directory or use upgrade")
@@ -87,7 +87,7 @@ def target_for_init(raw):
         raise ValueError("choose a destination outside Hermes home")
     if target.is_relative_to(SOURCE):
         raise ValueError("choose a destination outside this starter checkout")
-    if not target.parent.is_dir():
+    if not target.parent.is_dir() and not (missing_parent_ok and not target.parent.exists()):
         raise ValueError(f"parent directory must already exist: {target.parent}")
     return target
 
@@ -207,7 +207,7 @@ def legacy_hashes():
 
 
 def init(raw, dry_run, no_git, options):
-    target = target_for_init(raw)
+    target = target_for_init(raw, missing_parent_ok=dry_run)
     if not no_git and shutil.which("git") is None:
         raise ValueError("Git is required and was not found on PATH")
     files = rendered(options)
@@ -427,6 +427,48 @@ def doctor(raw, no_git):
     print(f"Workspace structure OK: {target}\nAgent installation, project trust and provider credentials were not checked.")
 
 
+def default_target():
+    """Where `install` puts the shared workspace when no path is given."""
+    configured = os.environ.get("AGENT_WORKSPACE")
+    return Path(configured) if configured else Path.home() / "AgentWorkspace"
+
+
+def install(raw, dry_run, no_git, options):
+    """One command for an installing agent: create or upgrade, mirror for every agent, then check."""
+    target = (raw or default_target()).expanduser().absolute()
+    print(f"Agent Workspace {VERSION} -> {target}")
+    if target.exists() or target.is_symlink():
+        if not target.is_dir() or not regular(target, "START_HERE.md"):
+            raise ValueError(f"{target} exists and is not a workspace; choose another path")
+        if not no_git and (target / ".git").is_dir() and shutil.which("git") is None:
+            print("Git was not found on PATH: skipping the Git checks.")
+        no_git = no_git or not (target / ".git").is_dir() or shutil.which("git") is None
+        print("A workspace is already there: upgrading it in place. Your notes, tasks and memory are kept.")
+        upgrade(target, dry_run, options)
+    else:
+        if not no_git and shutil.which("git") is None:
+            print("Git was not found on PATH: creating a plain folder (--no-git).")
+            no_git = True
+        if not target.parent.exists():
+            if dry_run:
+                print(f"directory: {target.parent}/ (parent, would be created)")
+            else:
+                target.parent.mkdir(parents=True)
+        init(target, dry_run, no_git, options)
+    if dry_run:
+        return
+    doctor(target, no_git)
+    print(f"""
+Installed. The shared workspace is {target}
+Open THIS folder in any agent; each one finds the same instructions, memory, tasks and skills:
+  Codex, Cursor, OpenCode, Copilot  AGENTS.md and .agents/skills/ (native)
+  Claude Code                       CLAUDE.md -> AGENTS.md, skills in .claude/skills/
+  Gemini CLI                        GEMINI.md -> AGENTS.md
+  Hermes                            AGENTS.md; run `hermes skills trust` inside the folder after reviewing the skills
+First prompt: "Read START_HERE.md, ACTIVE_CONTEXT.md and TASKS.md, then help me with: <brief>"
+Upgrade later: git pull in the starter checkout, then rerun the same install command.""")
+
+
 def check_skills():
     base = SOURCE / "starter" / SKILL_ROOT
     problems = [f"{name}: {p}" for name in SKILLS for p in skill_problems(base / name, name)]
@@ -454,6 +496,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
+    setup = commands.add_parser(
+        "install", help="create (or upgrade) the shared workspace for every agent and check it; for installing agents")
+    setup.add_argument("target", type=Path, nargs="?",
+                       help="workspace folder (default: $AGENT_WORKSPACE or ~/AgentWorkspace)")
+    setup.add_argument("--dry-run", action="store_true", help="preview changes; no writes")
+    setup.add_argument("--no-git", action="store_true", help="use a plain folder without Git")
+    setup.add_argument("--agents-md-only", action="store_true",
+                       help="skip the Claude Code skill mirror and the Gemini pointer")
+    setup.add_argument("--track-memory", action="store_true",
+                       help="let Git track the board, context, memory and evidence (private repos only)")
     create = commands.add_parser("init", help="create a workspace in a new directory")
     update = commands.add_parser("upgrade", help="bring an existing workspace to this starter version")
     check = commands.add_parser("doctor", help="check workspace structure without changing it")
@@ -472,7 +524,11 @@ def main():
                          help="let Git track the board, context, memory and evidence (private repos only)")
     args = parser.parse_args()
     try:
-        if args.command == "init":
+        if args.command == "install":
+            every = not args.agents_md_only
+            install(args.target, args.dry_run, args.no_git,
+                    {"claude": every, "gemini": every, "track_memory": args.track_memory})
+        elif args.command == "init":
             init(args.target, args.dry_run, args.no_git, {key: getattr(args, key) for key in OPTIONS})
         elif args.command == "upgrade":
             upgrade(args.target, args.dry_run, {key: getattr(args, key) for key in OPTIONS})

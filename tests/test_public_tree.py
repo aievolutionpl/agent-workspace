@@ -12,6 +12,7 @@ MANIFEST = runpy.run_path(str(ROOT / "workspace.py"))
 FILES, SKILLS = MANIFEST["FILES"], MANIFEST["SKILLS"]
 ROOT_FILES = {
     ".gitignore", ".gitattributes", "LICENSE", "README.md", "README.pl.md", "AGENTS.md", "CHANGELOG.md",
+    "INSTALL.md", "CLAUDE.md", "GEMINI.md",
     "CONTRIBUTING.md", "SECURITY.md", "docs/audit-and-roadmap.md", "docs/skill-catalog.md", "workspace.py",
     "history/1.x.json", "scripts/check_links.py",
     ".github/workflows/ci.yml", ".github/workflows/links.yml", ".github/workflows/release.yml",
