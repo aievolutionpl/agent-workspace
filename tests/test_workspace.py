@@ -57,6 +57,7 @@ class StarterTests(unittest.TestCase):
 
     def test_install_creates_shared_workspace_for_every_agent(self):
         default = self.base / "AgentWorkspace"
+        self.env["USERPROFILE"] = str(self.base)  # Path.home() on Windows
         self.cli("install", "--dry-run")
         self.assertFalse(default.exists())
         out = self.cli("install")
