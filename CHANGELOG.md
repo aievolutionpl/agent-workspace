@@ -2,10 +2,10 @@
 
 ## 2.5.0
 
-- `tools/publish_lock.py`: every change to a target (`begin`, `finish`, `abort`, `adopt`, stale takeover) runs under one short per-target mutex, closing the whole class of interleaving races instead of patching each path. A mutex left by a crashed process clears itself after a minute; `--wait` sets how long to wait for a busy target.
+- `tools/publish_lock.py`: every change to a target (`begin`, `finish`, `abort`, `adopt`, stale takeover) runs under one short per-target OS file lock (`fcntl.flock`, or `msvcrt.locking` on Windows), closing the whole class of interleaving races instead of patching each path. The operating system releases the lock when a process dies, so there is no stale mutex to reclaim. `--wait` sets how long to wait for a busy target.
 - `tools/receipt.py`: a response shorter than its `Content-Length` now fails the receipt instead of passing with a partial body.
 - `tools/check.py`: a done task whose receipted file changed or disappeared after the receipt is reported again, so a receipt cannot vouch for bytes it never saw.
-- `tools/fact.py add --review-by YYYY-MM-DD`: facts that can expire show the date in the index, and `check.py` and `doctor` list them once it has passed.
+- `tools/fact.py add --review-by YYYY-MM-DD`: facts that can expire show the date in the index, and `check.py` and `doctor` list them once it has passed, however long the other fields are.
 
 ## 2.4.0
 

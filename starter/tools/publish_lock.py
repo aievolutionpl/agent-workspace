@@ -13,7 +13,7 @@ or when the live version you read from the destination is not the one recorded b
 yourself (a deploy id, commit, ETag or version string the destination reports); this tool
 never contacts the network and never publishes anything. `adopt` records a live version a
 human has reviewed, to clear a refusal. Exit codes: 0 ok, 1 usage, 2 locked, 3 live changed,
-4 bad token. Every change to a target runs under a short per-target mutex, so begin, finish,
+4 bad token. Every change to a target runs under a short per-target OS file lock, so begin, finish,
 abort, adopt and stale takeovers can never interleave. Standard library only.
 State lives in .workspace/locks/ and .workspace/deploys/.
 """
@@ -33,7 +33,6 @@ from contextlib import contextmanager
 ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 HISTORY = 20
-MUTEX_STALE = 60  # seconds; the mutex is held only while state files are written
 
 
 def now():
@@ -91,35 +90,55 @@ class Busy(Exception):
     """Another session is changing this target right now."""
 
 
+def _try_lock(fd):
+    """Non-blocking exclusive OS lock. The kernel drops it when the process ends, even on a crash."""
+    try:
+        if os.name == "nt":
+            import msvcrt
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock(fd):
+    if os.name == "nt":
+        import msvcrt
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
 @contextmanager
 def guard(lock, wait):
     """Serialize every change to one target: begin, finish, abort, adopt and takeover.
 
-    The mutex is held for milliseconds, only while state files are read and written, never
-    during the deploy itself. A mutex older than MUTEX_STALE seconds was left by a crashed
-    process and is cleared.
+    Uses an OS file lock on <target>.mutex, held for milliseconds while state files are read and
+    written, never during the deploy itself. The file is never deleted, so there is no stale
+    mutex to reclaim: if a process dies, the operating system releases its lock.
     """
     mutex = lock.with_suffix(".mutex")
-    deadline = time.monotonic() + wait
-    while True:
-        try:
-            fd = os.open(mutex, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            break
-        except FileExistsError:
-            try:
-                if time.time() - mutex.stat().st_mtime > MUTEX_STALE:
-                    mutex.unlink(missing_ok=True)
-                    continue
-            except FileNotFoundError:
-                continue
-            if time.monotonic() >= deadline:
-                raise Busy(f"another session is changing {lock.stem} ({mutex.name}); retry in a moment")
-            time.sleep(0.05)
-    os.close(fd)
+    if mutex.is_symlink():
+        raise ValueError(f"refusing to lock through a symlink: {mutex}")
+    fd = os.open(mutex, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
-        yield
+        deadline = time.monotonic() + wait
+        while not _try_lock(fd):
+            if time.monotonic() >= deadline:
+                raise Busy(f"another session is changing {lock.stem}; retry in a moment")
+            time.sleep(0.05)
+        try:
+            yield
+        finally:
+            _unlock(fd)
     finally:
-        mutex.unlink(missing_ok=True)
+        os.close(fd)
 
 
 def begin(root, target, live, owner, stale_minutes, break_stale, wait):

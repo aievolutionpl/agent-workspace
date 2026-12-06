@@ -1,5 +1,6 @@
 import http.server
-import os
+import subprocess
+import sys
 import json
 import runpy
 import tempfile
@@ -69,19 +70,19 @@ class PublishLockTests(unittest.TestCase):
         data["started"] = "2000-01-01T00:00:00+00:00"
         lock.write_text(json.dumps(data))
         mutex = lock.with_suffix(".mutex")
-        mutex.write_text("busy")  # another session is changing this target right now
+        holder = self.hold(mutex)  # another process is changing this target right now
         code, out = self.call("--wait", "0.2", "begin", "site", "--live", "v1", "--owner", "b", "--break-stale")
         self.assertEqual(code, 2, out)
         self.assertEqual(json.loads(lock.read_text())["owner"], "codex")
-        # The original owner cannot finish while the takeover holds the mutex either.
+        # The original owner cannot finish while the other process holds the mutex either.
         self.assertEqual(self.call("--wait", "0.2", "finish", "site", "--token", self.token(out_first),
                                    "--version", "v2")[0], 2)
         self.assertFalse((self.root / ".workspace/deploys/site.json").exists())
-        mutex.unlink()
+        holder.stdin.close()
+        holder.wait(timeout=10)
         code, out = self.call("begin", "site", "--live", "v1", "--owner", "b", "--break-stale")
         self.assertEqual(code, 0, out)
         self.assertEqual(json.loads(lock.read_text())["owner"], "b")
-        self.assertFalse(mutex.exists())
         # After the takeover the old token is worthless: it cannot overwrite b's deploy.
         self.assertEqual(self.call("finish", "site", "--token", self.token(out_first), "--version", "v2")[0], 4)
         # A fresh lock is never broken, even with --break-stale.
@@ -97,15 +98,26 @@ class PublishLockTests(unittest.TestCase):
         record = json.loads((self.root / ".workspace/deploys/site.json").read_text())
         self.assertEqual([e["version"] for e in record["history"]], ["v3", "v2"])
 
-    def test_mutex_left_by_crashed_process_is_cleared(self):
-        locks = self.root / ".workspace/locks"
-        locks.mkdir(parents=True)
-        mutex = locks / "site.mutex"
-        mutex.write_text("crashed")
-        os.utime(mutex, (0, 0))
-        code, out = self.call("--wait", "0.2", "begin", "site", "--live", "v1", "--owner", "a")
+    def hold(self, mutex):
+        """Hold the target's OS lock from a separate process until its stdin closes."""
+        mutex.parent.mkdir(parents=True, exist_ok=True)
+        code = ("import runpy, sys; g = runpy.run_path(sys.argv[1]); "
+                "c = g['guard'](g['Path'](sys.argv[2]).with_suffix('.lock'), 5); c.__enter__(); "
+                "print('held', flush=True); sys.stdin.read()")
+        proc = subprocess.Popen([sys.executable, "-c", code, str(TOOLS / "publish_lock.py"), str(mutex)],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(proc.kill)
+        self.assertEqual(proc.stdout.readline().strip(), "held")
+        return proc
+
+    def test_lock_of_crashed_process_is_released_by_the_os(self):
+        mutex = self.root / ".workspace/locks/site.mutex"
+        holder = self.hold(mutex)
+        self.assertEqual(self.call("--wait", "0.2", "begin", "site", "--live", "v1", "--owner", "a")[0], 2)
+        holder.kill()  # no cleanup runs, as in a crash
+        holder.wait(timeout=10)
+        code, out = self.call("--wait", "2", "begin", "site", "--live", "v1", "--owner", "a")
         self.assertEqual(code, 0, out)
-        self.assertFalse(mutex.exists())
 
     def test_rejects_unsafe_target_name(self):
         self.assertEqual(self.call("begin", "../x", "--live", "v1", "--owner", "a")[0], 1)
@@ -233,6 +245,11 @@ class FactTests(unittest.TestCase):
                          ["memory/facts/price-list-valid.md: review by 2001-01-01 has passed; "
                           "confirm it (fact.py add --replace) or remove it"])
         self.assertEqual(self.call("add", "Bad date", "--source", "s", "--scope", "a", "--review-by", "soon")[0], 1)
+        long_source = "https://example.org/" + "a" * 700
+        self.assertEqual(self.call("add", "Long sourced fact", "--source", long_source, "--scope", "x",
+                                   "--review-by", "2001-01-01")[0], 0)
+        self.assertTrue(any("long-sourced-fact.md: review by" in g
+                            for g in tool("check.py")["proof_gaps"](self.root)))
 
     def test_rejects_long_or_unsourced_facts_and_detects_drift(self):
         self.assertEqual(self.call("add", "x" * 201, "--source", "s", "--scope", "a")[0], 1)

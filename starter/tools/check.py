@@ -78,6 +78,13 @@ def done_tasks(root):
 REVIEW_BY = re.compile(r"^review-by:\s*(\d{4}-\d{2}-\d{2})\s*$", re.M)
 
 
+def frontmatter(text):
+    """The whole YAML block at the top of a note, however long its fields are."""
+    if text.startswith("---\n") and "\n---\n" in text[4:]:
+        return text[4:].split("\n---\n", 1)[0]
+    return ""
+
+
 def receipt_drift(root, row):
     """What changed since the receipt, for one file check; None when it still matches."""
     name, recorded = row.get("path"), row.get("sha256")
@@ -125,7 +132,7 @@ def proof_gaps(root):
         for path in sorted(facts.glob("*.md")):
             if f"(facts/{path.name})" not in listed:
                 gaps.append(f"memory/facts/{path.name}: not in the FACTS.md index (python3 tools/fact.py index)")
-            due = REVIEW_BY.search(path.read_text(encoding="utf-8", errors="replace")[:600])
+            due = REVIEW_BY.search(frontmatter(path.read_text(encoding="utf-8", errors="replace")))
             if due and due.group(1) < today:
                 gaps.append(f"memory/facts/{path.name}: review by {due.group(1)} has passed; "
                             "confirm it (fact.py add --replace) or remove it")
