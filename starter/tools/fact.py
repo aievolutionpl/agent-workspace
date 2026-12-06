@@ -104,11 +104,14 @@ def add(root, statement, source, scope, when, slug, replace, review_by=""):
     if not source.strip() or not scope.strip():
         raise ValueError("--source and --scope are required: a fact without them is a guess")
     for label, value in (("--date", when), ("--review-by", review_by)):
+        # Exactly YYYY-MM-DD: newer Pythons also accept 20300101 or week dates, which check.py would miss.
+        if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"{label} must be YYYY-MM-DD")
         if value:
             try:
                 date.fromisoformat(value)
             except ValueError:
-                raise ValueError(f"{label} must be YYYY-MM-DD") from None
+                raise ValueError(f"{label} is not a real date: {value}") from None
     slug = slug or slugify(statement)
     if not SLUG.fullmatch(slug):
         raise ValueError("slug: lowercase letters, digits and single hyphens")

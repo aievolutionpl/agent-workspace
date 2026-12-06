@@ -245,6 +245,15 @@ class FactTests(unittest.TestCase):
                          ["memory/facts/price-list-valid.md: review by 2001-01-01 has passed; "
                           "confirm it (fact.py add --replace) or remove it"])
         self.assertEqual(self.call("add", "Bad date", "--source", "s", "--scope", "a", "--review-by", "soon")[0], 1)
+        for bad in ("20010101", "2001-W01-1", "2001-02-30"):
+            self.assertEqual(self.call("add", f"Bad {bad}", "--source", "s", "--scope", "a", "--review-by", bad)[0], 1)
+        (self.root / "memory/facts/folder.md").mkdir()
+        try:
+            (self.root / "memory/facts/dangling.md").symlink_to(self.root / "missing.md")
+        except OSError:
+            pass  # Windows without symlink rights: the folder case still runs
+        gaps = tool("check.py")["proof_gaps"](self.root)  # must not raise
+        self.assertTrue(any("price-list-valid.md: review by" in g for g in gaps))
         long_source = "https://example.org/" + "a" * 700
         self.assertEqual(self.call("add", "Long sourced fact", "--source", long_source, "--scope", "x",
                                    "--review-by", "2001-01-01")[0], 0)

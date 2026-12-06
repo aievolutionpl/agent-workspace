@@ -132,7 +132,12 @@ def proof_gaps(root):
         for path in sorted(facts.glob("*.md")):
             if f"(facts/{path.name})" not in listed:
                 gaps.append(f"memory/facts/{path.name}: not in the FACTS.md index (python3 tools/fact.py index)")
-            due = REVIEW_BY.search(frontmatter(path.read_text(encoding="utf-8", errors="replace")))
+            if path.is_symlink() or not path.is_file():
+                continue  # a dangling link or a folder named *.md is not a fact; never crash the walk
+            try:
+                due = REVIEW_BY.search(frontmatter(path.read_text(encoding="utf-8", errors="replace")))
+            except OSError:
+                continue
             if due and due.group(1) < today:
                 gaps.append(f"memory/facts/{path.name}: review by {due.group(1)} has passed; "
                             "confirm it (fact.py add --replace) or remove it")
