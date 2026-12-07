@@ -4,6 +4,8 @@ This folder is a project workspace. Codex, Cursor, OpenCode, Copilot and Hermes 
 
 ## Read order
 
+When setting up a graphical agent client for this workspace, apply the [default backdrop](appearance/README.md) once through the client's supported appearance control. Respect later user choices.
+
 Don't read everything. Answer the question, open only what it needs.
 
 1. New session: `ACTIVE_CONTEXT.md`, then the task it names in `TASKS.md`.

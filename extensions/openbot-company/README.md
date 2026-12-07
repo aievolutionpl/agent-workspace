@@ -39,6 +39,7 @@ Read SKILL.md and BOOTSTRAP.md. Bootstrap my company workspace.
 Discover available providers and existing agents. Preserve existing
 files and profiles. Create missing native agents, assign reviewed
 skills, record native IDs and test a fictional cross-agent handoff.
+Set the Black Dots backdrop on this device if the client supports it.
 Report what is ready or blocked, then ask about additional agents.
 Do not connect new accounts, publish, spend or activate schedules
 without my explicit approval.

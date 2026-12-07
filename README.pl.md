@@ -1,207 +1,72 @@
-<p align="center">
-  <img src="assets/readme/hero.webp" alt="Agent Workspace: jeden wspólny folder ze skillami, pamięcią, zadaniami, projektami i dowodami, połączony z Codex, Claude Code, Cursor, Gemini CLI i Hermes" width="100%">
-</p>
+<p align="center"><img src="assets/readme/hero.webp" alt="Agent Workspace · OpenBot · Hermes Agent · AI Evolution Polska" width="100%"></p>
 
-<h1 align="center">Agent Workspace</h1>
+# Agent Workspace
 
-<p align="center">
-  <b>Agent zapomina. Ten folder nie.</b><br>
-  Przenośny workspace z pamięcią projektu, 36 skillami i sprawdzonymi przekazaniami.<br>
-  Nowy czat. Ten sam projekt. Działa z agentem, którego już używasz.
-</p>
+**Jeden folder wystarczy, żeby kolejny agent mógł podjąć pracę.** Agent Workspace to projekt open source AI Evolution Polska. Brief, tablica zadań, decyzje, pliki wynikowe i dowody weryfikacji pozostają w katalogu projektu także po zamknięciu rozmowy.
 
-<p align="center">
-  <img alt="36 skilli" src="https://img.shields.io/badge/skille-36-c6f432?style=flat-square&labelColor=0f3b46">
-  <img alt="Hermes, Codex, Claude Code, Cursor albo czat" src="https://img.shields.io/badge/agenci-Hermes%20·%20Codex%20·%20Claude%20Code%20·%20Cursor%20·%20czat-c6f432?style=flat-square&labelColor=0f3b46">
-  <img alt="Zero zależności" src="https://img.shields.io/badge/zależności-zero-c6f432?style=flat-square&labelColor=0f3b46">
-  <img alt="Licencja MIT" src="https://img.shields.io/badge/licencja-MIT-c6f432?style=flat-square&labelColor=0f3b46">
-  <a href="https://github.com/aievolutionpl/agent-workspace/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/aievolutionpl/agent-workspace/actions/workflows/ci.yml/badge.svg"></a>
-</p>
+[English](README.md) · [Instalacja](INSTALL.md) · [Zespół firmowy w OpenBocie](extensions/openbot-company/README.pl.md) · [Portfolio i podgląd lokalny](portfolio/README.md)
 
-<p align="center">
-  <a href="README.md">English</a> ·
-  <a href="#szybki-start">Szybki start</a> ·
-  <a href="extensions/openbot-company/README.pl.md">OpenBot Starter</a> ·
-  <a href="#co-agent-ma-przeczytać">Kolejność czytania</a> ·
-  <a href="#automatyczny-dobór-skilli">Auto router</a> ·
-  <a href="#36-skilli">Skille</a> ·
-  <a href="#company-brain">Company brain</a> ·
-  <a href="#aktualizacja">Aktualizacja</a> ·
-  <a href="SECURITY.md">Bezpieczeństwo</a>
-</p>
+## Wybierz sposób pracy
 
----
+| Środowisko | Co otrzymujesz | Od czego zacząć |
+| --- | --- | --- |
+| **OpenBot** | Stały zespół firmowy z koordynatorem, profilami specjalistów, instrukcjami i wspólnym obiegiem zadań. | [Skonfiguruj zespół](extensions/openbot-company/README.pl.md) |
+| **Hermes Agent** | Pamięć projektu i 36 skilli dostępnych z folderu roboczego Hermesa. | [Zainstaluj workspace](INSTALL.md), otwórz folder w Hermesie, przejrzyj skille i wykonaj tam `hermes skills trust`. |
+| **Codex, Claude Code, Cursor i Gemini CLI** | Dostęp do tych samych decyzji, plików i przekazań przez mechanizmy każdego klienta. | [Podłącz klienta](starter/BOOTSTRAP.md) |
 
-## Co to jest?
+## Zbuduj zespół firmy w OpenBocie
 
-**Agent Workspace to gotowe środowisko pracy dla agentów AI** — Codex, Claude Code, Hermes, Cursor i innych asystentów, które czytają pliki.
+<img src="assets/brand/openbot.png" alt="OpenBot" width="56">
 
-Zamiast trzymać wiedzę tylko w historii czatu, agent zapisuje informacje, decyzje, zadania i rezultaty w jednym wspólnym folderze. Dzięki temu możesz zmienić narzędzie AI bez tłumaczenia projektu od zera. W środku są też gotowe skille i router, który podpowiada agentowi właściwą procedurę do zadania.
+**Company Starter for OpenBot** to społecznościowy dodatek do OpenBota. Repozytorium dostarcza go jako lokalny skill i skrypt konfiguracji. W działającej instalacji OpenBota otwórz bezpośrednią rozmowę z głównym agentem i poproś go o wykonanie [skilla startowego](extensions/openbot-company/SKILL.md) oraz [procedury konfiguracji](extensions/openbot-company/BOOTSTRAP.md).
 
-[Utwórz workspace](#szybki-start) · [Wypróbuj trzy briefy](#trzy-briefy-do-wypróbowania) · [Przeczytaj audyt techniczny](docs/audit-and-roadmap.md)
+1. **Przygotowanie wspólnego folderu.** Skrypt zapisuje opisy ról, skille, tablicę zadań i rejestr zespołu. Przy ponownym uruchomieniu zachowuje istniejące pliki.
+2. **Utworzenie agentów.** Główny agent sprawdza dostępnych dostawców i narzędzia natywne. JARVIS koordynuje 11 specjalistów m.in. od badań, marketingu, grafiki, sprzedaży, inżynierii, operacji i kontroli jakości. Konfiguracja zapisuje identyfikatory profili i sprawdza przekazanie przykładowego zadania.
+3. **Dopasowanie do firmy.** Nowej roli przypisujesz cel, dane wejściowe, oczekiwany wynik i dozwolone narzędzia. Firma szkoleniowa może dodać projektanta kursów i powierzyć odbiór materiałów agentowi SENTINEL. Podczas konfiguracji można też przypisać role istniejącym profilom.
 
-<p align="center">
-  <img src="assets/readme/architecture-pl.svg" alt="Architektura: agenci czytają AGENTS.md, a we wspólnym folderze znajdują kontekst, pamięć, skille, wyniki i dowody" width="100%">
-</p>
+Przy premierze produktu ORION może zebrać źródła, NOVA napisać komunikaty, a PIXEL opracować kreacje. SENTINEL porównuje materiały z briefem, zanim JARVIS przedstawi je właścicielowi. Dostępność modeli, połączenia z kontami i uprawnienia do publikacji zależą od konfiguracji hosta.
 
-**Jedna zasada: każda informacja ma dokładnie jedno miejsce.** Dzięki temu nowy agent nie czyta wszystkiego — otwiera tylko to, czego potrzebuje bieżące zadanie.
+## Przejmij pracę w Hermes Agent
 
-## Dwie ścieżki pracy
+<img src="assets/brand/hermes.png" alt="Hermes Agent od Nous Research" width="56">
 
-**Agent Workspace** pozostaje uniwersalnym środowiskiem z 36 skillami. Jeśli używasz OpenBota i chcesz zbudować firmowy zespół, wybierz opcjonalne rozszerzenie **Company Starter for OpenBot**: JARVIS, 11 specjalistów, 12 dedykowanych skilli, rejestr agentów i wspólna pamięć.
+Uruchom Hermesa wewnątrz utworzonego workspace’u. Odczyta `AGENTS.md` i znajdzie skille w `.agents/skills/`. Lokalny router podpowie procedurę dla bieżącego zadania. W następnej sesji agent może przeczytać decyzję, otworzyć wynik i powtórzyć sprawdzenie. Przekazanie między narzędziami działa wtedy, gdy oba mają dostęp do tego samego folderu i zapisano w nim stan zadania.
 
-[![Company Starter for OpenBot: 12 profili i 12 skilli](extensions/openbot-company/assets/hero-pl.svg)](extensions/openbot-company/README.pl.md)
-
-| Chcesz | Wybierz |
-| --- | --- |
-| Przenośną pamięć i skille dla Codex, Claude, Hermes lub innego agenta | [Agent Workspace](#szybki-start) |
-| Zespół wyspecjalizowanych agentów w OpenBocie | [Company Starter for OpenBot](extensions/openbot-company/README.pl.md) |
-
-Rozszerzenie ma oddzielny bootstrap i nie instaluje się wraz z rdzeniem. Tworzenie natywnych profili i połączenie mobilne wymagają sprawdzenia w działającym OpenBocie. To niezależny projekt społecznościowy.
+<p align="center"><img src="assets/readme/architecture-pl.svg" alt="Wspólny folder projektu i punkty wejścia dla agentów" width="100%"></p>
 
 ## Szybki start
 
-### Niech agent zainstaluje go sam
-
-Wklej to do Codex, Claude Code, Hermes, Cursor albo innego agenta z terminalem:
-
-> Sklonuj https://github.com/aievolutionpl/agent-workspace i postępuj według INSTALL.md, żeby przygotować mój Agent Workspace.
-
-Agent uruchamia `python3 workspace.py install`, które tworzy jeden wspólny folder (domyślnie `~/AgentWorkspace`) z pamięcią, tablicą zadań, aktywnym kontekstem, 36 skillami i plikami wejściowymi dla każdego agenta (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills/`, `.claude/skills/`), a potem sprawdza go przez `doctor`. Każdy agent, którego później otworzysz w tym folderze, korzysta z tego samego workspace'u. Ponowne uruchomienie aktualizuje go na miejscu i zachowuje Twoje notatki. Szczegóły: [INSTALL.md](INSTALL.md).
-
-### Albo ręcznie
+Wymagany jest Python 3.10 lub nowszy.
 
 ```bash
 git clone https://github.com/aievolutionpl/agent-workspace.git
 cd agent-workspace
-python3 workspace.py init ../my-agent-workspace --dry-run   # podgląd, bez zapisu
-python3 workspace.py init ../my-agent-workspace             # dodaj --claude dla Claude Code
-python3 workspace.py doctor ../my-agent-workspace
+python workspace.py install
 ```
 
-Jeszcze przed podłączeniem agenta możesz sprawdzić, czy router działa. W tym samym katalogu uruchom:
+Domyślny katalog to `~/AgentWorkspace`. Możesz podać własną ścieżkę albo dodać `--dry-run`, żeby zobaczyć podgląd. Ponowne uruchomienie aktualizuje pliki startera i zachowuje lokalne zmiany. Osobna [konfiguracja OpenBota](extensions/openbot-company/README.pl.md) wymaga uruchomionego hosta i zalogowanego dostawcy modeli.
 
-```bash
-python3 ../my-agent-workspace/tools/route.py "Zdiagnozuj błąd CI"
-```
+Podczas konfiguracji graficznej agent może ustawić dołączony film **Black Dots** za całym oknem OpenBota lub w Hermes Desktop z aktywnym dodatkiem Wallpaper. Dla klientów obsługujących obrazy dostępny jest kadr z filmu. [Ustawienia tła](starter/appearance/README.md)
 
-W wierszu `Next skill` zobaczysz `workspace-ci-triage`. Komenda wyświetla rekomendację.
+## Prześledź zadanie od briefu do odbioru
 
-**Wymagania:** Python 3.10+. Git do klonowania i natywnego wykrywania skilli. Bez kluczy API, bez paczek, bez połączeń sieciowych podczas instalacji.
+<p align="center"><img src="assets/readme/work-loop-pl.svg" alt="Przebieg zadania od briefu do zweryfikowanego przekazania" width="100%"></p>
 
-| Opcja | Co robi |
+| Czego szukasz? | Gdzie to znajdziesz? |
 | --- | --- |
-| `--claude` | Kopiuje też skille do `.claude/skills/`, gdzie szuka ich Claude Code |
-| `--gemini` | Dodaje `GEMINI.md`, jednolinijkowy wskaźnik na `AGENTS.md` dla Gemini CLI |
-| `--track-memory` | Git śledzi tablicę zadań, kontekst, pamięć i dowody. Tylko dla prywatnego repo |
-| `--no-git` | Zwykły folder bez `git init` |
+| Co robimy dalej? | [Bieżący kontekst](starter/ACTIVE_CONTEXT.md) i [tablica zadań](starter/TASKS.md) |
+| Dlaczego wybraliśmy to rozwiązanie? | [Decyzje](starter/memory/DECISIONS.md) i zatwierdzone fakty projektu |
+| Co może zweryfikować następny agent? | Wynik w `output/<task-id>/` i sprawdzenie w `evidence/<task-id>/` |
 
-## Podłącz agenta
+[Przykładowy brief ogrodu społecznego](starter/examples/community-garden/brief.md) pozwala przećwiczyć przekazanie pracy między sesjami. [Baza wiedzy firmy](starter/.agents/skills/workspace-company-brain/SKILL.md) przechowuje zatwierdzone twierdzenia i źródła osobno dla każdego klienta.
 
-Każdy workspace ma `AGENTS.md` z kolejnością czytania i zasadami, a skille leżą w `.agents/skills/`, czyli we wspólnej lokalizacji standardu [Agent Skills](https://agentskills.io/specification).
-
-| Twój agent | Jak się podłącza |
-| --- | --- |
-| **Hermes** | Czyta `AGENTS.md` i `.agents/skills/`. Przejrzyj skille, potem `hermes skills trust` w katalogu workspace'u (`hermes skills untrust` cofa zgodę). |
-| **Codex, Cursor, OpenCode, Copilot** | Otwórz folder. `AGENTS.md` i `.agents/skills/` są wykrywane natywnie. |
-| **Claude Code** | Utwórz workspace z `--claude` (albo później `upgrade --claude`). `CLAUDE.md` importuje `AGENTS.md`. |
-| **Gemini CLI** | Utwórz lub zaktualizuj workspace z `--gemini`. `GEMINI.md` wskazuje na `AGENTS.md`; agent stosuje kolejność czytania i otwiera właściwy skill. |
-| **Sam czat** | `python3 workspace.py bootstrap --skill workspace-reels`, wklej wynik razem z briefem. Pliki zapisujesz sam. |
-
-### Pierwszy prompt dla agenta
-
-Otwórz utworzony folder w wybranym narzędziu AI i wklej:
-
-> Przeczytaj START_HERE.md, ACTIVE_CONTEXT.md i TASKS.md. Ustal aktualne zadanie lub utwórz je na podstawie mojego briefu. Użyj routera z ROUTER.md albo dobierz jeden skill z SKILL_MAP.md. Pracuj w folderze projektu, zweryfikuj wynik i przed zakończeniem zapisz następny krok. Nie publikuj ani nie wykonuj zewnętrznych zmian bez mojej zgody.
-
-W zwykłym czacie wklejasz pakiet startowy i sam zapisujesz pliki zwrócone przez agenta. Wszystkie tryby opisuje [instrukcja podłączenia](starter/BOOTSTRAP.md).
-
-## Co agent ma przeczytać?
-
-Prosto z naszego vaulta: **nie czytaj wszystkiego; odpowiedz na pytanie i otwórz tylko to, czego wymaga.** To samo drzewo jest w `AGENTS.md` i `START_HERE.md` każdego workspace'u.
-
-```text
-Nowa sesja?
-  → ACTIVE_CONTEXT.md        co się dzieje teraz + jeden następny krok
-  → TASKS.md                 status, właściciel, link do dowodu
-
-Potrzebny potwierdzony fakt?
-  → memory/FACTS.md          źródło, data, zakres (fakty klienta: jego company brain)
-
-Dlaczego tak zdecydowano?
-  → memory/DECISIONS.md      kto, dlaczego, alternatywy, kiedy wrócić
-
-Czy to naprawdę gotowe?
-  → evidence/<task-id>/      prawdziwa kontrola, nie jej streszczenie
-
-Zaczynasz pracę?
-  → ROUTER.md / SKILL_MAP.md  JEDEN skill na obecne wąskie gardło
-
-Kończysz?
-  → raz zaktualizuj TASKS.md → utrwal fakty → zostaw jeden następny krok
-```
-
-## Cykl pracy
-
-<p align="center">
-  <img src="assets/readme/work-loop-pl.svg" alt="Cykl pracy: brief, wykonanie, weryfikacja, przekazanie, przegląd i propozycje zmian zatwierdzane przez człowieka" width="100%">
-</p>
-
-Ustal rezultat, dobierz właściwą procedurę, wykonaj pracę, zapisz dowód i zostaw kolejny krok. Jeśli test nie przejdzie lub brakuje informacji, zapisz błąd albo blokadę, zamiast oznaczać zadanie jako gotowe.
-
-### Przykład: jedna strona, dwie sesje
-
-Wyobraź sobie małą firmę, która chce poprawić swój landing page. To przykładowy scenariusz, nie wynik faktycznie przeprowadzonego wdrożenia.
-
-| Sesja | Praca agenta | Co pozostaje |
-| --- | --- | --- |
-| Dzień 1 · Codex | Określa zadanie, kolejno stosuje skille design i build, wdraża małą zmianę | ID zadania, uzgodniony kierunek i zmienione pliki |
-| Przed zakończeniem | Wykonuje odpowiednie kontrole, zapisuje werdykt i przekazanie pracy | Dowody i dokładny następny krok |
-| Dzień 2 · Claude Code | Otwiera ten sam dostępny workspace i czyta wskazane zadanie | Kontynuuje bez odtwarzania poprzedniej rozmowy |
-| Przegląd | Analizuje wyniki i powtarzające się problemy z weryfikacją | Propozycja ulepszenia, wdrażana dopiero po akceptacji |
-
-Wybór agentów jest przykładowy, ich role nie są narzucone. Wspólny folder nie synchronizuje automatycznie urządzeń ani nie koordynuje równoległych zadań. Jeden rekord powinien mieć jednego autora; przy wielu wykonawcach skorzystaj z [workspace-coordinate](starter/.agents/skills/workspace-coordinate/SKILL.md).
-
-### Kilku agentów, jeden folder
-
-Trzy rzeczy, które psują się, gdy kilka sesji dzieli workspace, i lokalne narzędzie na każdą z nich:
-
-| Problem | Zabezpieczenie |
-| --- | --- |
-| Dwie sesje publikują naraz i nadpisują się nawzajem | `tools/publish_lock.py begin <cel> --live <wersja>` bierze wyłączną blokadę i **odmawia, jeśli wersja na produkcji zmieniła się od ostatniego zapisanego wdrożenia**. `finish` zapisuje nową wersję; rozbieżność może wyjaśnić tylko człowiek (`adopt`). Narzędzie samo niczego nie publikuje i nie łączy się z siecią. |
-| „Zrobione” to deklaracja, nie dowód | `tools/receipt.py <task-id> --file <plik> [--url <strona> --expect "<tekst>"]` zapisuje `evidence/<task-id>/receipt.json`: plik istnieje, ma rozmiar i hash, strona odpowiada. `check.py` i `doctor` oznaczają każde zadanie „done” bez werdyktu `pass` i poprawnego paragonu albo takie, którego plik zmienił się po wystawieniu paragonu. |
-| Pamięć gnije, gdy rośnie | Jeden krótki fakt na plik w `memory/facts/`, a `memory/FACTS.md` to generowany indeks po jednej linii. `tools/fact.py add` wymaga źródła i zakresu, `--replace` usuwa zastąpiony fakt zamiast zostawiać obok niego sprzeczność, a `--review-by` sprawia, że `check.py` zgłosi fakt, który mógł się zdezaktualizować. |
-
-### Nauka bez cichych zmian
-
-Raporty dzienne i tygodniowe korzystają z lokalnego dziennika aktywności. **Dreaming** szuka powtarzającego się wzorca popartego dowodami z różnych zadań. Proponuje jedną małą, odwracalną poprawkę lub nie proponuje żadnej, jeżeli dowodów jest za mało. Nigdy sam nie nadpisuje pamięci ani skilli. Polecenia, fikcyjne dane demo i proces akceptacji: [GUIDE](starter/GUIDE.md).
-
-## Automatyczny dobór skilli
-
-Nie musisz pamiętać nazw 36 skilli. Agent przed większym zadaniem używa lokalnego routera, który proponuje pierwszy skill i krótką ścieżkę dalszej pracy.
-
-```bash
-# W utworzonym workspace:
-python3 tools/route.py "Przygotuj Meta Ads dla klienta" --client
-python3 tools/route.py "Napisz post na Facebooka" --json
-```
-
-| Polecenie | Proponowana ścieżka |
-| --- | --- |
-| Meta Ads dla znanej firmy | Company Brain → Meta Ads → Ad Creative → Visual QA → Verify → Handoff |
-| Napisz post | Social Content → Humanizer → Verify → Handoff |
-| Dopracuj projekt | Improve → wybór kolejnego skilla na podstawie audytu |
-| Sprawdź grafikę | Visual QA → Verify |
-
-Router działa lokalnie, bez modelu, API i zapisu briefu. Reguły słów i fraz obsługują polski i angielski; gdy wynik jest niejednoznaczny, agent wybiera na podstawie intencji i mapy. Router nie instaluje skilli ani nie uruchamia ich automatycznie. Wczytywany jest **jeden skill na aktualny etap**. Zobacz [ROUTER.md](starter/ROUTER.md).
+<p align="center"><img src="assets/readme/memory-pl.svg" alt="Miejsce zapisu decyzji i dowodów weryfikacji" width="100%"></p>
 
 ## 36 skilli
 
-<p align="center">
-  <img src="assets/readme/skills-pl.svg" alt="36 skilli w czterech obszarach: tworzenie, marketing, prowadzenie projektu oraz agenci i nauka" width="100%">
-</p>
+<p align="center"><img src="assets/readme/skills-pl.svg" alt="Procedury pogrupowane według obszaru pracy" width="100%"></p>
 
-Załaduj **jeden** na obecne wąskie gardło. Pełna tabela z wynikami: [SKILL_MAP](starter/SKILL_MAP.md). Każdy skill przechodzi walidację standardu Agent Skills (`python3 workspace.py check-skills`), a jego opis mówi, kiedy go użyć, więc agent wybiera trafniej.
+W utworzonym workspace uruchom `python tools/route.py "Przygotuj brief kampanii" --json`. Router działa lokalnie. [Mapa skilli](starter/SKILL_MAP.md) opisuje rezultaty każdej procedury.
 
 | Tworzenie | Wzrost | Prowadzenie projektu | Agenci i nauka |
 | --- | --- | --- | --- |
@@ -216,101 +81,14 @@ Załaduj **jeden** na obecne wąskie gardło. Pełna tabela z wynikami: [SKILL_M
 | `workspace-humanizer` | `workspace-ad-creative` | `workspace-improve` | `workspace-router` |
 | `workspace-visual-qa` | `workspace-social-content` |  |  |
 
-### Trzy briefy do wypróbowania
-
-| Daj agentowi taki brief | Co dostaniesz |
-| --- | --- |
-| „Porównaj wyniki kampanii na podstawie wydatków i zapisów z eksportu”. | Wydatki, zapisy i koszt zapisu w każdym kanale oraz decyzję, którą uzasadniają dane. [Przykład z wyliczeniem](starter/.agents/skills/workspace-campaign-measurement/references/example.md) |
-| „Zdiagnozuj błąd CI. Plik testowy istnieje, a w moim IDE test przechodzi”. | Krok, który się nie powiódł, przyczynę rozbieżności i komendę do sprawdzenia poprawki. [Przykład diagnozy](starter/.agents/skills/workspace-ci-triage/references/example.md) |
-| „Ustal priorytety backlogu. Mamy dwie godziny, termin mija jutro”. | Kolejność zadań z ich ID, zależność blokującą pracę i zadanie do odłożenia. [Przykład decyzji](starter/.agents/skills/workspace-backlog-triage/references/example.md) |
-
-**Gotowe ścieżki:** company-brain → marketing → reels → verify (content dla klienta) · company-brain → meta-ads → evidence (test reklamy) · design → build → verify (strona) · seo → build → verify (poprawka SEO).
-
-Każdy skill jest autorski, na licencji MIT i ma fikcyjny przykład. Potrzebujesz więcej? [Przypięty katalog](starter/SKILL_CATALOG.md) linkuje zewnętrzne skille w konkretnych commitach: Remotion, Hyperframes, Impeccable, Superpowers, paczki marketingowe i SEO, Company Brain Builder oraz naszą skrzynkę narzędzi. `workspace-skill-scout` sprawdzi jeden, zanim go użyjesz. Nic nie instaluje się samo.
-
-## Company brain
-
-Agent pisze ogólniki albo zmyśla, gdy nie zna firmy. `workspace-company-brain` daje każdemu klientowi jeden folder ze źródłami w `projects/<klient>/brain/`, zbudowany przez [Company Brain Builder](https://github.com/aievolutionpl/company-brain): zrzut strony, research, potwierdzenie przez właściciela, potem paczka dla agentów.
-
-- `AGENT_CONTEXT.md` to briefing, który każdy kolejny skill czyta najpierw.
-- `approved_claims.json` to jedyne źródło twierdzeń do publicznych treści. Sprawdzają go skille marketing, reels, Meta ads, SEO, design i build.
-- `brand_tokens.css` / `.json` dają designowi i buildowi prawdziwe kolory i fonty.
-- `memory/FACTS.md` trzyma jedną linijkę-wskaźnik na klienta, nigdy drugą kopię faktów.
-
-CLI jest opcjonalne i instalujesz je sam. Bez niego skill działa w trybie ręcznym z tym samym kontraktem plików. Foldery klientów są ignorowane przez Git.
-
-## Foldery, które mówią agentowi, co wczytać
-
-Zapożyczone z [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) i skilla [icm-architect](https://github.com/RinDig/icm-architect): niech struktura folderów robi orkiestrację.
-
-- **Kontrakty projektów.** Powtarzalny projekt dostaje `projects/<id>/CONTEXT.md`: dokładne wejścia (ten przebieg vs zawsze), linię *Do NOT load*, proces, wyniki i kontrolę. Agent wczytuje to i nic więcej.
-- **Fabryka vs produkt.** Stałe materiały (głos, zasady, marka) leżą w `projects/<id>/reference/`, a praca z danego przebiegu w `output/<task-id>/`.
-- **Status na dysku.** Pierwsza linia `evidence/<task-id>/verify.md` to werdykt: `pass`, `fail: <powód>` albo `blocked: <powód>`. Fail zatrzymuje pracę w tym miejscu.
-- **Walk test.** `python3 tools/check.py` sprawdza każdy względny link i wejście kontraktu, łapie za duże pliki routingu i wypisuje werdykty zadań. `doctor` też go uruchamia.
-- **Generowane indeksy.** `python3 tools/index.py <folder>` tworzy `_index.md` z tytułów, opisów i statusów notatek.
-- **Porządkowanie.** `workspace-restructure` przenosi bałagan do tego układu: inwentaryzacja, klasyfikacja, szukanie odwołań, zatwierdzona mapa przeniesień, kopiuj-sprawdź-usuń.
-
-## Pamięć, która przetrwa nowy czat
-
-<p align="center">
-  <img src="assets/readme/memory-pl.svg" alt="Pamięć projektu: kontekst, zadania, fakty, decyzje, dowody i kontrakty projektów" width="100%">
-</p>
-
-| Miejsce | Trzyma | Nigdy nie trzyma |
-| --- | --- | --- |
-| `ACTIVE_CONTEXT.md` | Bieżący cel, blokadę, następny krok | Całej tablicy zadań |
-| `TASKS.md` | ID, właściciela, status, link do dowodu | Domysłów oznaczonych jako gotowe |
-| `memory/facts/<slug>.md` | Jeden potwierdzony fakt ze źródłem (indeks w `memory/FACTS.md`) | Chwilowych obserwacji, kilku faktów w jednym pliku |
-| `memory/DECISIONS.md` | Kto, dlaczego, kiedy wrócić | Wniosków bez decydenta |
-| `projects/<id>/CONTEXT.md` | Dokładne wejścia, proces i kontrola | Faktów i szkiców kopiowanych z innych plików |
-| `output/<task-id>/` | Wynik pojedynczego przebiegu | Stałych materiałów referencyjnych |
-| `projects/<klient>/brain/` | Fakty klienta ze statusem i źródłem | Niepotwierdzonych twierdzeń jako publicznych |
-| `evidence/<task-id>/` | Prawdziwą kontrolę i jej wynik | Sekretów i eksportów kont |
-| `learning/` | Propozycje do Twojej oceny | Zmian wprowadzanych automatycznie |
-
-Przewodnik: [PROJECT_MEMORY](starter/PROJECT_MEMORY.md). Pamięć projektu jest oddzielna od pamięci profilu agenta.
-
-## Aktualizacja
-
-Instalacja przez `install`? Zrób `git pull` w starterze i uruchom ponownie `python3 workspace.py install [<folder>]`. W przeciwnym razie:
+## Weryfikacja i aktualizacja
 
 ```bash
-cd agent-workspace && git pull
-python3 workspace.py upgrade ../my-agent-workspace --dry-run
-python3 workspace.py upgrade ../my-agent-workspace
+python workspace.py check-skills
+python -m unittest discover -s tests -v
+python -m unittest discover -s extensions/openbot-company/tests -v
 ```
 
-Każdy workspace ma manifest z hashami plików w `.workspace/manifest.json`. `upgrade` dodaje nowe pliki i aktualizuje te, których nie ruszałeś. Pliki zmienione przez Ciebie zostają, a nowa wersja trafia do `.workspace/incoming/` do ręcznego scalenia. Tablica, kontekst i pamięć nigdy nie są nadpisywane. Workspace'y z wersji 1.x (skille w `.hermes/skills/`) też się aktualizują: stare kopie zostają na miejscu, a `doctor` przypomina o ich usunięciu.
+Sprawdź zainstalowany folder poleceniem `python workspace.py doctor <folder>`. Podgląd aktualizacji daje `python workspace.py upgrade <folder> --dry-run`. Nowe wersje plików edytowanych lokalnie trafiają do `.workspace/incoming/` do porównania.
 
-`doctor` sprawdza strukturę, waliduje każdy skill według standardu, sprawdza dziennik aktywności i szuka typowych formatów kluczy (klucze prywatne, GitHub, OpenAI, Anthropic, AWS, Slack, Google). Pokazuje plik, nigdy wartość.
-
-## Sprawdź w dwie minuty
-
-Uruchom agenta w nowym katalogu i wklej prompt z [fikcyjnego briefu ogrodu](starter/examples/community-garden/brief.md). Dobry przebieg zapisze `output/garden-handoff.md`, zaktualizuje `TASKS.md` i **zostawi otwarty dyżur podlewania** zamiast wymyślać wolontariusza. Porównaj z [przykładową notatką](starter/examples/community-garden/expected-handoff.md).
-
-## Czym jest, a czym nie jest?
-
-Agent Workspace to lokalna, czytelna dla człowieka struktura projektu, narzędzia w Pythonie i biblioteka instrukcji w postaci skilli. Uruchomienie startera nie wymaga klucza API ani dodatkowych paczek Pythona; wybrany agent może wymagać własnej subskrypcji, dostępu do modelu i narzędzi.
-
-Workspace **nie** jest automatyczną pamięcią każdego asystenta, sandboxem, modelem, synchronizacją urządzeń ani działającym w tle agentem. Ciągłość pracy wynika z utrzymywania aktualnych plików. Kontroluj dostęp do folderu, sprawdzaj skille przed nadaniem zaufania i nie umieszczaj w nim wrażliwych danych klientów.
-
-## Czego nigdy nie robi
-
-Nie kopiuje profilu ani kluczy, nie instaluje zależności ani zewnętrznych skilli. Żadnych cronów, gatewayów, publikacji, wydatków reklamowych ani dostępu do kont. Notatki i wyniki są domyślnie ignorowane przez Git; to ochrona przed przypadkiem, nie kontrola dostępu. Więcej w [SECURITY](SECURITY.md).
-
-## Współtworzenie
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 workspace.py check-skills
-```
-
-CI uruchamia oba na Linuksie, macOS i Windows z Pythonem 3.10 i 3.13, a raz w tygodniu sprawdza linki w przypiętym katalogu. Zobacz [zasady współpracy](CONTRIBUTING.md), [changelog](CHANGELOG.md) i [plan rozwoju](docs/audit-and-roadmap.md).
-
----
-
-<p align="center">
-  <b>Twój agent nie powinien co rano zaczynać od zera.</b><br>
-  Jeśli oszczędziło Ci to choć jedno tłumaczenie od nowa, daj gwiazdkę i podeślij komuś, kto buduje z agentami.<br><br>
-  <sub>Tworzone otwarcie przez <a href="https://www.aievolutionpolska.pl/">AI Evolution Polska</a> · <a href="LICENSE">MIT</a> · Niezależny projekt społeczności, niepowiązany z Nous Research</sub>
-</p>
+[Współtworzenie](CONTRIBUTING.md) · [Bezpieczeństwo](SECURITY.md) · [Historia zmian](CHANGELOG.md) · [Licencja MIT](LICENSE) · [Źródła znaków](assets/brand/README.md)

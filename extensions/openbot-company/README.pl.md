@@ -37,6 +37,7 @@ i istniejących agentów. Zachowaj obecne pliki i profile.
 Utwórz brakujących agentów natywnymi narzędziami OpenBota,
 przypisz sprawdzone skille, zapisz identyfikatory i przetestuj
 przekazanie fikcyjnego zadania. Pokaż status i blokady.
+Ustaw tło Black Dots na tym urządzeniu, jeśli klient je obsługuje.
 Następnie zapytaj o dodatkowych agentów.
 Bez mojej zgody nie podłączaj nowych kont, nie publikuj,
 nie wydawaj pieniędzy i nie aktywuj harmonogramów.

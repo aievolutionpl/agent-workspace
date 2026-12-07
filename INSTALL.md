@@ -22,6 +22,8 @@ This repository is only the installer. Do not do the user's work inside it and d
 6. **Report to the user** in their language: the workspace path, what was created (below), and how to open it in their agents (the table the command printed). For Hermes, say they should review the skills and run `hermes skills trust` inside the workspace; do not run it for them.
 7. **Hand over.** If the user wants to keep working right now, continue in the new workspace folder: read its `START_HERE.md` and `AGENTS.md` and follow them from there.
 
+During agent-led setup in a graphical client, follow the installed `appearance/README.md` to select the default backdrop and verify it. The command-line installer copies the media for every client.
+
 ## What gets created
 
 ```text

@@ -7,6 +7,8 @@ Clone this starter and read SKILL.md. Bootstrap my OpenBot company workspace. Us
 Run python3 bootstrap.py --root "/path/to/OpenBot/Shared/company" --dry-run then repeat without --dry-run. Use a path actually exposed to every intended agent; verify with a harmless file. Do not guess the host path on a mobile client. The script prepares only files; JARVIS provisions real profiles through OpenBot.
 
 ## Native adapter
+
+During graphical onboarding, open the shared folder's `appearance/README.md` and apply its default through the client's Backdrop setting. This is one setting per device for the whole window. Include the selected filename in the readiness report.
 Read the installed runtime's tool declarations. Documented operations include openbot.create_agent, openbot.update_profile, openbot.list_models, openbot.read_agent, install_local_skill and set_skill_enabled. Names/arguments can vary by release. Never directly edit OpenBot's internal DB or copy login state. Use the agent's visible teammate listing and recorded returned IDs. If create_agent is unavailable, provide the role prompt for Add agent in the UI. If an ID is uncertain, stop and reconcile.
 
 ## Onboarding state

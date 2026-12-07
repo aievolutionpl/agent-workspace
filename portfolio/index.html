@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121316">
+  <meta name="description" content="Agent Workspace od AI Evolution Polska. Poznaj firmowy zespół OpenBota, wspólną pamięć dla Hermes Agent i przykładowy przebieg pracy.">
+  <title>Agent Workspace — AI Evolution Polska</title>
+  <link rel="icon" href="../assets/brand/ai-evolution-polska.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+  <header class="top"><div class="wrap bar">
+    <a class="wordmark" href="#main">Agent Workspace<span>.</span></a>
+    <nav aria-label="Nawigacja"><a href="#integracje">Integracje</a><a href="#projekty">Przykłady</a><a class="git" href="https://github.com/aievolutionpl/agent-workspace">GitHub ↗</a></nav>
+  </div></header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <video id="backdrop" aria-hidden="true" data-src="../starter/appearance/Black%20Dots.mp4" poster="../starter/appearance/Black%20Dots.jpg" muted loop playsinline preload="none"></video>
+      <div class="wrap hero-layout">
+        <div class="hero-copy"><p class="by">Projekt open source <span>/</span> AI Evolution Polska</p>
+          <h1 id="title">Agent<br><em>Workspace.</em></h1>
+          <p class="lede">Zbuduj zespół w OpenBocie. Daj mu pamięć projektu, do której może wrócić także Hermes.</p>
+          <a class="cta" href="#projekty">Zobacz, jak pracuje zespół <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="diagram"><figcaption>Przepływ pracy</figcaption>
+          <div class="platforms">
+            <div><img src="../assets/brand/openbot.png" alt=""><strong>OpenBot</strong><small>Role i delegowanie</small></div>
+            <div><img src="../assets/brand/hermes.png" alt=""><strong>Hermes Agent</strong><small>Kolejna sesja</small></div>
+          </div>
+          <div class="wires" aria-hidden="true"></div>
+          <div class="folder"><span class="folder-icon" aria-hidden="true"></span><div><strong>Agent Workspace</strong><small>Pamięć · Zadania · Wyniki</small></div></div>
+        </figure>
+      </div>
+      <div class="wrap motion"><button hidden id="motion" type="button">Wstrzymaj tło</button></div>
+    </section>
+    <section class="wrap section" id="integracje"><h2>Dwa sposoby pracy</h2>
+      <div class="integrations">
+        <article><header><img src="../assets/brand/openbot.png" alt=""><h3>OpenBot</h3></header><p>Company Starter przygotowuje JARVISA i 11 specjalistów. Podczas konfiguracji agent sprawdza dostępnych dostawców, przypisuje role i weryfikuje przekazanie próbnego zadania.</p><a href="https://github.com/aievolutionpl/agent-workspace/blob/main/extensions/openbot-company/README.pl.md">Skonfiguruj zespół ↗</a></article>
+        <article><header><img src="../assets/brand/hermes.png" alt=""><h3>Hermes Agent</h3></header><p>Otwórz folder projektu w Hermesie. Agent znajdzie w nim ostatnią decyzję, pliki wynikowe i następne zadanie. Może przejąć pracę po innym narzędziu z dostępem do tego folderu.</p><a href="https://github.com/aievolutionpl/agent-workspace/blob/main/INSTALL.md">Przygotuj workspace ↗</a></article>
+      </div>
+    </section>
+    <section class="cases" id="projekty"><div class="wrap section"><h2>Od briefu do odbioru</h2><p class="intro">Trzy przykładowe zlecenia pokazują, jak zmienia się skład zespołu i co trafia do folderu projektu.</p>
+      <div class="examples">
+        <details open><summary>Kampania produktowa</summary><div class="case-body"><p>Przygotuj premierę usługi na podstawie zatwierdzonych materiałów firmy.</p><dl><dt>Zespół</dt><dd>ORION sprawdza źródła, NOVA pisze komunikaty, PIXEL przygotowuje kreacje, SENTINEL sprawdza zgodność z briefem.</dd><dt>Do odbioru</dt><dd>Kalendarz publikacji, zestaw kreacji i lista twierdzeń ze źródłami. Właściciel zatwierdza publikację.</dd></dl></div></details>
+        <details><summary>Strona dla klienta</summary><div class="case-body"><p>Zaprojektuj stronę usługi z formularzem kontaktowym.</p><dl><dt>Zespół</dt><dd>JARVIS uzgadnia zakres, PIXEL układa widoki, ATLAS buduje stronę, SENTINEL sprawdza formularz i wersję mobilną.</dd><dt>Do odbioru</dt><dd>Wersja do przeglądu, wyniki testów i następny krok zapisany dla kolejnej sesji.</dd></dl></div></details>
+        <details><summary>Raport operacyjny</summary><div class="case-body"><p>Przygotuj tygodniowe podsumowanie z dostarczonego eksportu zadań.</p><dl><dt>Zespół</dt><dd>ECHO porządkuje priorytety, HERMES projektuje powtarzalny proces, ATHENA zapisuje uzgodnione zasady.</dd><dt>Do odbioru</dt><dd>Raport, wykaz braków w danych i instrukcja ponownego uruchomienia. Włączenie harmonogramu wymaga decyzji właściciela.</dd></dl></div></details>
+      </div>
+    </div></section>
+    <section class="wrap section start"><div><h2>Uruchom u siebie</h2><p>Rdzeń wymaga Pythona 3.10+. Zespół OpenBota ma osobną procedurę konfiguracji.</p></div><div><pre><code>git clone https://github.com/aievolutionpl/agent-workspace
+cd agent-workspace
+python workspace.py install</code></pre><a href="https://github.com/aievolutionpl/agent-workspace/blob/main/README.pl.md">Dokumentacja i wymagania ↗</a></div></section>
+  </main>
+  <footer><div class="wrap bar"><a class="studio" href="https://www.aievolutionpolska.pl/"><img src="../assets/brand/ai-evolution-polska.png" alt="">AI Evolution Polska</a><a href="https://github.com/aievolutionpl/agent-workspace/blob/main/LICENSE">Licencja kodu MIT ↗</a></div></footer>
+</body>
+</html>

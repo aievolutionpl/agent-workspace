@@ -34,6 +34,7 @@ SKILL_FILES = ("SKILL.md", "LICENSE", "references/example.md")
 DIRECTORIES = ("projects", "output", "evidence", "reports", "learning", "local")
 FILES = (
     ".gitignore", "AGENTS.md", "CLAUDE.md", "START_HERE.md", "ACTIVE_CONTEXT.md", "TASKS.md",
+    "appearance/README.md", "appearance/Black Dots.mp4", "appearance/Black Dots.jpg",
     "BOOTSTRAP.md", "SKILL_CATALOG.md", "PROJECT_MEMORY.md",
     "memory/FACTS.md", "templates/task.md", "templates/handoff.md", "templates/decision.md",
     "GUIDE.md", "SKILL_MAP.md", "memory/DECISIONS.md", "memory/ACTIVITY.json",
