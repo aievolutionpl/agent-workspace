@@ -21,6 +21,7 @@
 <p align="center">
   <a href="README.pl.md">Po polsku</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="extensions/openbot-company/README.md">OpenBot Starter</a> ·
   <a href="#what-should-the-agent-read">Read order</a> ·
   <a href="#automatic-skill-routing">Auto router</a> ·
   <a href="#36-skills">Skills</a> ·
@@ -44,6 +45,19 @@ Instead of keeping knowledge only in the chat history, the agent writes informat
 </p>
 
 **One rule: every piece of information has exactly one home.** A new agent does not read everything — only what the current task needs.
+
+## Two ways to work
+
+**Agent Workspace** remains the portable core with 36 skills. If you use OpenBot and want a business team, choose the optional **Company Starter for OpenBot**: JARVIS, 11 specialists, 12 focused skills, a team registry and shared company memory.
+
+[![Company Starter for OpenBot: 12 profiles and 12 skills](extensions/openbot-company/assets/hero-en.svg)](extensions/openbot-company/README.md)
+
+| If you want | Choose |
+| --- | --- |
+| Portable memory and skills for Codex, Claude, Hermes or another assistant | [Agent Workspace](#quick-start) |
+| A team of specialised OpenBot agents | [Company Starter for OpenBot](extensions/openbot-company/README.md) |
+
+The extension has its own bootstrap; the core installer does not install it. Native profile creation and mobile access require live verification. Independent community project.
 
 ## Quick start
 
