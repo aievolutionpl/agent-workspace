@@ -34,11 +34,12 @@ def scaffold(root, dry_run=False):
     root = Path(root).expanduser().absolute()
     if root.is_symlink():
         raise ValueError("Root must not be a symlink")
+    root = root.parent.resolve() / root.name
     items = plan()
     report = {"created":[],"preserved":[],"dryRun":dry_run}
     for rel in items:
         target=root/rel
-        for component in (target, *target.parents):
+        for component in (target, *[p for p in target.parents if p == root or root in p.parents]):
             if component.is_symlink():
                 raise ValueError("Refusing symlink: "+str(component))
         if target.exists() and not target.is_file():
