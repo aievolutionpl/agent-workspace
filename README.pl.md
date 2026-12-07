@@ -21,6 +21,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="#szybki-start">Szybki start</a> ·
+  <a href="extensions/openbot-company/README.pl.md">OpenBot Starter</a> ·
   <a href="#co-agent-ma-przeczytać">Kolejność czytania</a> ·
   <a href="#automatyczny-dobór-skilli">Auto router</a> ·
   <a href="#36-skilli">Skille</a> ·
@@ -44,6 +45,19 @@ Zamiast trzymać wiedzę tylko w historii czatu, agent zapisuje informacje, decy
 </p>
 
 **Jedna zasada: każda informacja ma dokładnie jedno miejsce.** Dzięki temu nowy agent nie czyta wszystkiego — otwiera tylko to, czego potrzebuje bieżące zadanie.
+
+## Dwie ścieżki pracy
+
+**Agent Workspace** pozostaje uniwersalnym środowiskiem z 36 skillami. Jeśli używasz OpenBota i chcesz zbudować firmowy zespół, wybierz opcjonalne rozszerzenie **Company Starter for OpenBot**: JARVIS, 11 specjalistów, 12 dedykowanych skilli, rejestr agentów i wspólna pamięć.
+
+[![Company Starter for OpenBot: 12 profili i 12 skilli](extensions/openbot-company/assets/hero-pl.svg)](extensions/openbot-company/README.pl.md)
+
+| Chcesz | Wybierz |
+| --- | --- |
+| Przenośną pamięć i skille dla Codex, Claude, Hermes lub innego agenta | [Agent Workspace](#szybki-start) |
+| Zespół wyspecjalizowanych agentów w OpenBocie | [Company Starter for OpenBot](extensions/openbot-company/README.pl.md) |
+
+Rozszerzenie ma oddzielny bootstrap i nie instaluje się wraz z rdzeniem. Tworzenie natywnych profili i połączenie mobilne wymagają sprawdzenia w działającym OpenBocie. To niezależny projekt społecznościowy.
 
 ## Szybki start
 
