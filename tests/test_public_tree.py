@@ -29,7 +29,28 @@ ROOT_FILES = {
     "assets/readme/work-loop-pl.svg",
     "assets/readme/skills-pl.svg",
     "assets/readme/memory-pl.svg",
+    ".github/workflows/openbot-starter.yml",
+    "assets/brand/ai-evolution-polska.png", "assets/brand/hermes.png",
+    "assets/brand/openbot.png", "assets/brand/README.md",
+    "portfolio/README.md", "portfolio/index.html", "portfolio/style.css", "portfolio/site.js",
 }
+
+ROLES = ("athena", "atlas", "echo", "hermes", "jarvis", "motion", "nova", "orion", "pixel",
+         "pulse", "sentinel", "vega")
+TEAM_SKILLS = ("automation", "cinematic", "creative", "distribution", "engineering", "marketing",
+               "memory", "operations", "quality", "research-seo", "sales", "task-router")
+COMPANY_FILES = {
+    "BOOTSTRAP.md", "INTEGRATIONS.md", "OPTIONAL_AGENT.md", "README.md", "README.pl.md",
+    "SECURITY.md", "SKILL.md", "TASK_PROTOCOL.md", "UPSTREAM-PINS.md", "UPSTREAM.md",
+    "WORKFLOWS.md", "bootstrap.py", "route.py", "team.json", "tests/test_bootstrap.py",
+    "tests/test_router.py", "assets/architecture.svg", "assets/bootstrap.svg",
+    *(f"agents/{role}.md" for role in ROLES),
+    *(f"skills/{skill}/SKILL.md" for skill in TEAM_SKILLS),
+    *(f"assets/{topic}-{lang}.svg" for topic in ("campaign", "hero", "memory", "onboarding", "team")
+      for lang in ("en", "pl")),
+}
+PUBLIC_FILES = (ROOT_FILES | {f"starter/{name}" for name in FILES}
+                | {f"extensions/openbot-company/{name}" for name in COMPANY_FILES})
 
 
 class PublicTreeTests(unittest.TestCase):
@@ -42,10 +63,10 @@ class PublicTreeTests(unittest.TestCase):
             info, name = entry.split("\t", 1)
             self.assertTrue(info.startswith(("100644 ", "100755 ")), f"not a regular Git file: {name}")
             actual.add(name)
-        self.assertEqual(actual, ROOT_FILES | {f"starter/{name}" for name in FILES})
+        self.assertEqual(actual, PUBLIC_FILES)
 
     def test_local_markdown_links(self):
-        shipped = [ROOT / name for name in ROOT_FILES] + [ROOT / "starter" / name for name in FILES]
+        shipped = [ROOT / name for name in PUBLIC_FILES]
         for src in (p for p in shipped if p.suffix == ".md"):
             for ref in re.findall(r"\]\(([^)]+)\)", src.read_text(encoding="utf-8")):
                 url = urlsplit(ref)
@@ -98,7 +119,7 @@ class PublicTreeTests(unittest.TestCase):
 
     def test_no_stale_repository_name(self):
         old = "hermes-workspace" + "-os"
-        for name in ROOT_FILES | {f"starter/{n}" for n in FILES}:
+        for name in PUBLIC_FILES:
             if name.endswith((".md", ".py", ".yml")) and name != "docs/audit-and-roadmap.md":
                 with self.subTest(file=name):
                     self.assertNotIn(old, (ROOT / name).read_text(encoding="utf-8"))

@@ -28,6 +28,9 @@ def plan():
     for name in ("agents","skills"):
         for source in sorted((HERE/name).rglob("*.md")):
             result[source.relative_to(HERE).as_posix()] = source.read_text(encoding="utf-8")
+    appearance = HERE.parents[1] / "starter" / "appearance"
+    for name in ("README.md", "Black Dots.mp4", "Black Dots.jpg"):
+        result[f"appearance/{name}"] = (appearance / name).read_bytes()
     return result
 
 def scaffold(root, dry_run=False):
@@ -52,8 +55,8 @@ def scaffold(root, dry_run=False):
         if not dry_run:
             target.parent.mkdir(parents=True, exist_ok=True)
             try:
-                with target.open("x",encoding="utf-8") as f:
-                    f.write(content)
+                with target.open("xb") as f:
+                    f.write(content if isinstance(content, bytes) else content.encode("utf-8"))
             except FileExistsError:
                 report["preserved"].append(rel)
                 continue
