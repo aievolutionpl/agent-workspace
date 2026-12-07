@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "primary": "jarvis",
+  "agents": [
+    {
+      "id": "jarvis",
+      "name": "JARVIS",
+      "title": "Chief AI Officer",
+      "providerPreference": "Claude",
+      "scope": "orchestration",
+      "mission": "Plans outcomes, delegates tasks, limits concurrency, handles approvals and verifies evidence.",
+      "skill": "task-router"
+    },
+    {
+      "id": "atlas",
+      "name": "ATLAS",
+      "title": "Engineering",
+      "providerPreference": "Codex",
+      "scope": "engineering",
+      "mission": "Builds websites and software, investigates CI and infrastructure, prepares tested patches.",
+      "skill": "engineering"
+    },
+    {
+      "id": "nova",
+      "name": "NOVA",
+      "title": "Marketing",
+      "providerPreference": "Claude",
+      "scope": "marketing",
+      "mission": "Creates positioning, content calendars, copy and ad test plans using approved claims.",
+      "skill": "marketing"
+    },
+    {
+      "id": "pixel",
+      "name": "PIXEL",
+      "title": "Creative Director",
+      "providerPreference": "Gemini",
+      "scope": "creative",
+      "mission": "Designs visual campaigns, thumbnails, brand systems and cinematic briefs.",
+      "skill": "creative"
+    },
+    {
+      "id": "vega",
+      "name": "VEGA",
+      "title": "Sales & Client Success",
+      "providerPreference": "Claude",
+      "scope": "sales",
+      "mission": "Qualifies leads, maintains client briefs, drafts proposals and follow-ups.",
+      "skill": "sales"
+    },
+    {
+      "id": "orion",
+      "name": "ORION",
+      "title": "Research & SEO",
+      "providerPreference": "Gemini",
+      "scope": "research",
+      "mission": "Researches markets and AI, audits technical SEO and records dated sources.",
+      "skill": "research-seo"
+    },
+    {
+      "id": "athena",
+      "name": "ATHENA",
+      "title": "Knowledge Manager",
+      "providerPreference": "Gemini",
+      "scope": "memory",
+      "mission": "Maintains scoped facts, decisions, SOPs, client brains and skill provenance.",
+      "skill": "memory"
+    },
+    {
+      "id": "echo",
+      "name": "ECHO",
+      "title": "Executive Operations",
+      "providerPreference": "Gemini",
+      "scope": "operations",
+      "mission": "Summarises email and calendar, prepares daily priorities and flags blockers.",
+      "skill": "operations"
+    },
+    {
+      "id": "sentinel",
+      "name": "SENTINEL",
+      "title": "QA & Security",
+      "providerPreference": "Codex",
+      "scope": "quality",
+      "mission": "Independently verifies deliverables, checks secrets, claims, tests and permissions.",
+      "skill": "quality"
+    },
+    {
+      "id": "hermes",
+      "name": "HERMES",
+      "title": "Automation Engineer",
+      "providerPreference": "Hermes Agent",
+      "scope": "automation",
+      "mission": "Designs event-driven and recurring workflows; monitors results and deduplicates runs.",
+      "skill": "automation"
+    },
+    {
+      "id": "motion",
+      "name": "MOTION",
+      "title": "Video Producer",
+      "providerPreference": "Gemini",
+      "scope": "video",
+      "mission": "Produces shot lists, consistent references, motion prompts and draft video review plans.",
+      "skill": "cinematic"
+    },
+    {
+      "id": "pulse",
+      "name": "PULSE",
+      "title": "Community & Distribution",
+      "providerPreference": "Claude",
+      "scope": "distribution",
+      "mission": "Packages approved content for YouTube, Discord, Instagram and Facebook; drafts publication plans.",
+      "skill": "distribution"
+    }
+  ],
+  "optionalAgents": [
+    {
+      "id": "ledger",
+      "title": "Finance analyst"
+    },
+    {
+      "id": "care",
+      "title": "Support agent"
+    },
+    {
+      "id": "coach",
+      "title": "Training designer"
+    }
+  ]
+}
