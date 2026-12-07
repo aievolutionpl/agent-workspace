@@ -23,6 +23,8 @@ def plan():
         "output/README.md": "# Deliverables\nOne directory per task ID.\n",
         ".gitignore": "*\n!.gitignore\n",
     }
+    for name in ("team.json","TASK_PROTOCOL.md","OPTIONAL_AGENT.md","INTEGRATIONS.md","SECURITY.md","WORKFLOWS.md","UPSTREAM-PINS.md","route.py"):
+        result[name]=(HERE/name).read_text(encoding="utf-8")
     for name in ("agents","skills"):
         for source in sorted((HERE/name).rglob("*.md")):
             result[source.relative_to(HERE).as_posix()] = source.read_text(encoding="utf-8")
