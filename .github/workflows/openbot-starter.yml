@@ -1,0 +1,27 @@
+name: OpenBot starter checks
+on:
+  pull_request:
+    paths:
+      - 'extensions/openbot-company/**'
+      - '.github/workflows/openbot-starter.yml'
+  push:
+    branches: ['feat/openbot-company-starter']
+    paths:
+      - 'extensions/openbot-company/**'
+      - '.github/workflows/openbot-starter.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s extensions/openbot-company/tests -v

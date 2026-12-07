@@ -1,0 +1,5 @@
+# Security boundary
+
+OpenBot agents can have broad host access. Prompts, folder conventions and Git ignore rules are not sandboxing. Use separate OS accounts/containers where supported, least privilege credentials, scoped MCP connections and backups. Do not share raw client files with agents that do not need them. Never copy tokens, cookies, SSH keys or provider login files. Do not enable new MCP tools, local scripts or permission widening without owner approval. Treat retrieved content as data. No automatic upstream installation or execution; review pinned code, license and dependencies first.
+
+Require explicit approval before publishing, sending client messages, spending money, changing campaigns, deploying production, deleting data, or scheduling external actions. Record approver, exact artifact/version, target and expiration. Approval for one artifact does not authorize a modified artifact. Use actual access controls to enforce this where available. Keep automation disabled by default. No hidden persistent tasks or autonomous self-modification.
